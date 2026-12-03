@@ -20,6 +20,17 @@ public class SessionsController : ControllerBase
         _sessions = sessions;
     }
 
+    /// <summary>
+    /// Lists gaming sessions for the authenticated center with optional filters.
+    /// </summary>
+    [HttpGet]
+    [AuthorizePermission(SystemPermissions.Sessions.View)]
+    public async Task<IResult> List([FromQuery] SessionFilter? filter, CancellationToken cancellationToken)
+    {
+        var data = await _sessions.ListAsync(filter, cancellationToken);
+        return ApiResponse.Success("تم جلب سجل الجلسات.", data);
+    }
+
     [HttpPost("start/{deviceId:guid}")]
     [AuthorizePermission(SystemPermissions.Sessions.Start)]
     public async Task<IResult> Start(Guid deviceId, CancellationToken cancellationToken)

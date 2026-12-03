@@ -134,6 +134,29 @@ public class GamingSessionService : IGamingSessionService
         }).ToList();
     }
 
+    /// <summary>
+    /// Lists gaming sessions for the current center matching optional device, type, status, and date-range filters.
+    /// </summary>
+    public async Task<IReadOnlyList<GamingSessionDto>> ListAsync(
+        SessionFilter? filter = null,
+        CancellationToken cancellationToken = default)
+    {
+        var centerId = _centerScopeGate.RequireCenterId();
+        if (filter?.FromUtc is not null && filter.ToUtc is not null && filter.ToUtc < filter.FromUtc)
+            throw new BadRequestException("تاريخ النهاية يجب أن يكون بعد أو يساوي تاريخ البداية.");
+
+        var sessions = await _unitOfWork.GamingSessions.ListByCenterAsync(
+            centerId,
+            filter?.DeviceId,
+            filter?.DeviceType,
+            filter?.Status,
+            filter?.FromUtc,
+            filter?.ToUtc,
+            cancellationToken);
+
+        return sessions.Select(s => MapSession(s, s.Device)).ToList();
+    }
+
     private static GamingSessionDto MapSession(GamingSession session, Device? device) => new()
     {
         Id = session.Id,

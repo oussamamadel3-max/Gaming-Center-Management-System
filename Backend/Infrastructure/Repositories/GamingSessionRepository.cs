@@ -48,4 +48,40 @@ public class GamingSessionRepository : Repository<GamingSession>, IGamingSession
                         && s.EndTimeUtc <= toUtc)
             .OrderByDescending(s => s.EndTimeUtc)
             .ToListAsync(cancellationToken);
+
+    /// <summary>
+    /// Lists gaming sessions for a center with optional device, device type, status, and UTC start-time range filters.
+    /// </summary>
+    public async Task<IReadOnlyList<GamingSession>> ListByCenterAsync(
+        Guid centerId,
+        Guid? deviceId = null,
+        DeviceType? deviceType = null,
+        SessionStatus? status = null,
+        DateTimeOffset? fromUtc = null,
+        DateTimeOffset? toUtc = null,
+        CancellationToken cancellationToken = default)
+    {
+        var query = DbSet.AsNoTracking()
+            .Include(s => s.Device)
+            .Where(s => s.CenterId == centerId);
+
+        if (deviceId.HasValue)
+            query = query.Where(s => s.DeviceId == deviceId.Value);
+
+        if (deviceType.HasValue)
+            query = query.Where(s => s.Device != null && s.Device.DeviceType == deviceType.Value);
+
+        if (status.HasValue)
+            query = query.Where(s => s.Status == status.Value);
+
+        if (fromUtc.HasValue)
+            query = query.Where(s => s.StartTimeUtc >= fromUtc.Value);
+
+        if (toUtc.HasValue)
+            query = query.Where(s => s.StartTimeUtc <= toUtc.Value);
+
+        return await query
+            .OrderByDescending(s => s.StartTimeUtc)
+            .ToListAsync(cancellationToken);
+    }
 }
