@@ -10,6 +10,8 @@ import 'core/config/app_core_config.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/theme.dart';
 import 'core/translations/app_localization.dart';
+import 'features/auth/presentation/login_screen.dart';
+import 'features/auth/presentation/session_expired_screen.dart';
 
 /// Backend base URL (dev). `https://localhost:7157` is the HTTPS profile in
 /// `Backend/API/Properties/launchSettings.json`. An Android emulator must
@@ -26,9 +28,9 @@ final _goRouterProvider = Provider<GoRouter>((ref) {
     ref: ref,
     pages: const AppRouterPages(
       splash: _SplashScreen.builder,
-      login: _LoginPlaceholder.builder,
+      login: LoginScreen.builder,
       home: _HomePlaceholder.builder,
-      sessionExpired: _SessionExpiredPlaceholder.builder,
+      sessionExpired: SessionExpiredScreen.builder,
     ),
     featureRoutes: buildGamingFeatureRoutes(),
   );
@@ -90,17 +92,7 @@ class _SplashScreen {
       const Scaffold(body: Center(child: CircularProgressIndicator()));
 }
 
-class _LoginPlaceholder {
-  static Widget builder(BuildContext context, GoRouterState state) =>
-      const PlaceholderScreen(title: 'تسجيل الدخول');
-}
-
 class _HomePlaceholder {
   static Widget builder(BuildContext context, GoRouterState state) =>
       const PlaceholderScreen(title: 'لوحة التحكم');
-}
-
-class _SessionExpiredPlaceholder {
-  static Widget builder(BuildContext context, GoRouterState state) =>
-      const PlaceholderScreen(title: 'انتهت الجلسة');
 }
