@@ -28,6 +28,12 @@ abstract class ApiClient {
     required T Function(dynamic json) parser,
   }) => _wrap(() => dio.put(path, data: data), parser);
 
+  Future<Result<T>> patch<T>(
+    String path, {
+    dynamic data,
+    required T Function(dynamic json) parser,
+  }) => _wrap(() => dio.patch(path, data: data), parser);
+
   Future<Result<T>> delete<T>(
     String path, {
     dynamic data,

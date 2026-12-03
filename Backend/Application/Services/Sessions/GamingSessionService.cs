@@ -85,6 +85,8 @@ public class GamingSessionService : IGamingSessionService
         device.Status = DeviceStatus.Available;
         device.UpdatedAt = now;
 
+        session.Device = null;
+
         _unitOfWork.GamingSessions.Update(session);
         _unitOfWork.Devices.Update(device);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

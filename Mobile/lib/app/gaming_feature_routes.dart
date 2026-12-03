@@ -1,65 +1,58 @@
 import 'package:go_router/go_router.dart';
 
-import 'placeholder_screen.dart';
+import '../features/devices/presentation/device_detail_screen.dart';
+import '../features/devices/presentation/devices_list_screen.dart';
+import '../features/expenses/presentation/expenses_screen.dart';
+import '../features/ledger/presentation/ledger_screen.dart';
+import '../features/purchases/presentation/purchases_screen.dart';
+import '../features/reports/presentation/reports_screen.dart';
+import '../features/sales/presentation/sale_form_screen.dart';
+import '../features/sales/presentation/sales_history_screen.dart';
+import '../features/sessions/presentation/session_active_screen.dart';
+import '../features/sessions/presentation/session_detail_screen.dart';
 
-/// Feature `GoRoute`s nested under [AppRoutes.home] (`app_core`), passed as
-/// `featureRoutes` to `createAppRouter`. One route per screen in
-/// `docs/SRS.md` §10.1.2 — see [GamingRoutes] for path constants.
-///
-/// Builders currently use [PlaceholderScreen]; replace each with the real
-/// screen from `lib/features/<name>/presentation/` as `TASK-019`–`TASK-027`
-/// land (see `lib/features/README.md`).
+/// Feature `GoRoute`s nested under [AppRoutes.home].
 List<RouteBase> buildGamingFeatureRoutes() => [
   GoRoute(
     path: 'devices',
-    builder: (context, state) => const PlaceholderScreen(title: 'الأجهزة'),
+    builder: DevicesListScreen.builder,
     routes: [
       GoRoute(
-        path: ':id',
-        builder: (context, state) => PlaceholderScreen(
-          title: 'تفاصيل الجهاز — ${state.pathParameters['id']}',
-        ),
+        path: ':deviceId/session',
+        builder: SessionActiveScreen.builder,
       ),
       GoRoute(
-        path: ':deviceId/session',
-        builder: (context, state) => PlaceholderScreen(
-          title: 'بدء وإنهاء الجلسة — ${state.pathParameters['deviceId']}',
-        ),
+        path: ':id',
+        builder: DeviceDetailScreen.builder,
       ),
     ],
   ),
   GoRoute(
     path: 'sessions/:id',
-    builder: (context, state) => PlaceholderScreen(
-      title: 'تفاصيل الجلسة — ${state.pathParameters['id']}',
-    ),
+    builder: SessionDetailScreen.builder,
   ),
   GoRoute(
     path: 'sales/new',
-    builder: (context, state) =>
-        const PlaceholderScreen(title: 'تسجيل المبيعات'),
+    builder: SaleFormScreen.builder,
   ),
   GoRoute(
     path: 'sales',
-    builder: (context, state) =>
-        const PlaceholderScreen(title: 'سجل المبيعات'),
+    builder: SalesHistoryScreen.builder,
   ),
   GoRoute(
     path: 'purchases',
-    builder: (context, state) => const PlaceholderScreen(title: 'المشتريات'),
+    builder: PurchasesScreen.builder,
   ),
   GoRoute(
     path: 'expenses',
-    builder: (context, state) =>
-        const PlaceholderScreen(title: 'المصاريف التشغيلية'),
+    builder: ExpensesScreen.builder,
   ),
   GoRoute(
     path: 'ledger',
-    builder: (context, state) =>
-        const PlaceholderScreen(title: 'الوارد والصادر'),
+    builder: LedgerScreen.builder,
   ),
   GoRoute(
     path: 'reports',
-    builder: (context, state) => const PlaceholderScreen(title: 'التقارير'),
+    builder: ReportsScreen.builder,
   ),
 ];

@@ -26,6 +26,7 @@ abstract final class GamingCenterEndpoints {
   static String deviceStatus(String id) => '/api/Devices/$id/status';
 
   // Sessions — SessionsController.
+  static const sessions = '/api/Sessions';
   static String sessionStart(String deviceId) =>
       '/api/Sessions/start/$deviceId';
   static String sessionEnd(String sessionId) =>

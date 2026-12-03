@@ -1,10 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/gaming_feature_routes.dart';
-import 'app/placeholder_screen.dart';
 import 'config/gaming_center_endpoints.dart';
 import 'core/config/app_core_config.dart';
 import 'core/router/app_router.dart';
@@ -12,16 +13,18 @@ import 'core/theme/theme.dart';
 import 'core/translations/app_localization.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/session_expired_screen.dart';
+import 'features/dashboard/presentation/dashboard_screen.dart';
 
-/// Backend base URL (dev). `https://localhost:7157` is the HTTPS profile in
-/// `Backend/API/Properties/launchSettings.json`. An Android emulator must
-/// reach the host machine via `10.0.2.2` instead of `localhost`; a real
-/// device needs the host's LAN IP or a deployed URL — none of those are
-/// decided yet, so this stays the dev default until `TASK-029`.
+/// Backend base URL (dev). Prefer the HTTP launch profile
+/// (`http://localhost:5012`) so desktop/web clients avoid the ASP.NET
+/// development HTTPS certificate trust prompt. HTTPS remains available at
+/// `https://localhost:7157`. An Android emulator must reach the host via
+/// `10.0.2.2` instead of `localhost`; a physical device needs the host LAN
+/// IP or a deployed URL.
 ///
 /// Feature screens live under `lib/features/*/presentation/` (see
 /// `lib/features/README.md`); this file only wires `app_core` + host config.
-const _devBaseUrl = 'https://localhost:7157';
+const _devBaseUrl = 'http://localhost:5012';
 
 final _goRouterProvider = Provider<GoRouter>((ref) {
   return createAppRouter(
@@ -29,7 +32,7 @@ final _goRouterProvider = Provider<GoRouter>((ref) {
     pages: const AppRouterPages(
       splash: _SplashScreen.builder,
       login: LoginScreen.builder,
-      home: _HomePlaceholder.builder,
+      home: DashboardScreen.builder,
       sessionExpired: SessionExpiredScreen.builder,
     ),
     featureRoutes: buildGamingFeatureRoutes(),
@@ -38,6 +41,11 @@ final _goRouterProvider = Provider<GoRouter>((ref) {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Flutter web paints to canvas by default; force the semantics tree so
+  // browser automation / a11y tools can drive forms during local E2E.
+  if (kIsWeb) {
+    SemanticsBinding.instance.ensureSemantics();
+  }
   final sharedPreferences = await SharedPreferences.getInstance();
 
   runApp(
@@ -90,9 +98,4 @@ class GamingCenterApp extends ConsumerWidget {
 class _SplashScreen {
   static Widget builder(BuildContext context, GoRouterState state) =>
       const Scaffold(body: Center(child: CircularProgressIndicator()));
-}
-
-class _HomePlaceholder {
-  static Widget builder(BuildContext context, GoRouterState state) =>
-      const PlaceholderScreen(title: 'لوحة التحكم');
 }
