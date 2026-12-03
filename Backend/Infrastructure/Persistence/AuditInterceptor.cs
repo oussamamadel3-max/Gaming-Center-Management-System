@@ -57,9 +57,13 @@ public class AuditInterceptor : SaveChangesInterceptor
             }
         }
 
+        // Materialized before iterating: context.Set<AuditLog>().Add(...) below tracks a new
+        // entity on this same ChangeTracker, which would otherwise invalidate a lazy enumeration
+        // of ChangeTracker.Entries() mid-loop (DEF-09).
         foreach (var entry in context.ChangeTracker.Entries()
                      .Where(e => e.Entity is IAuditableEntity &&
-                                 (e.State == EntityState.Added || e.State == EntityState.Modified || e.State == EntityState.Deleted)))
+                                 (e.State == EntityState.Added || e.State == EntityState.Modified || e.State == EntityState.Deleted))
+                     .ToList())
         {
             var auditable = (IAuditableEntity)entry.Entity;
             context.Set<AuditLog>().Add(new AuditLog
