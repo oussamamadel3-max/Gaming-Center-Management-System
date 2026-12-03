@@ -102,17 +102,26 @@ public class GamingSessionService : IGamingSessionService
         return MapSession(session, device);
     }
 
+    /// <summary>
+    /// Returns all active gaming sessions for the current center along with server UTC time for elapsed-time calculation.
+    /// </summary>
     public async Task<IReadOnlyList<ActiveSessionDto>> GetActiveSessionsAsync(CancellationToken cancellationToken = default)
     {
         var centerId = _centerScopeGate.RequireCenterId();
         var sessions = await _unitOfWork.GamingSessions.GetActiveSessionsByCenterAsync(centerId, cancellationToken);
         var now = DateTimeOffset.UtcNow;
-        var result = new List<ActiveSessionDto>();
 
-        foreach (var session in sessions)
+        Dictionary<Guid, Device>? fallbackDevices = null;
+        if (sessions.Any(s => s.Device is null))
         {
-            var device = await _unitOfWork.Devices.GetByIdForCenterAsync(session.DeviceId, centerId, cancellationToken);
-            result.Add(new ActiveSessionDto
+            var devices = await _unitOfWork.Devices.GetDevicesByCenterAsync(centerId, null, cancellationToken);
+            fallbackDevices = devices.ToDictionary(d => d.Id);
+        }
+
+        return sessions.Select(session =>
+        {
+            var device = session.Device ?? fallbackDevices?.GetValueOrDefault(session.DeviceId);
+            return new ActiveSessionDto
             {
                 SessionId = session.Id,
                 DeviceId = session.DeviceId,
@@ -121,10 +130,8 @@ public class GamingSessionService : IGamingSessionService
                 StartTimeUtc = session.StartTimeUtc,
                 ServerUtcNow = now,
                 IndicativeHourlyRate = device?.IndicativeHourlyRate ?? 0
-            });
-        }
-
-        return result;
+            };
+        }).ToList();
     }
 
     private static GamingSessionDto MapSession(GamingSession session, Device? device) => new()

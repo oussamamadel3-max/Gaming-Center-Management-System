@@ -18,32 +18,50 @@ public class ReportService : IReportService
         _centerScopeGate = centerScopeGate;
     }
 
+    /// <summary>
+    /// Builds the completed gaming-sessions report for the current center within the requested date range.
+    /// </summary>
     public async Task<SessionReportDto> GetSessionReportAsync(DateRangeRequest request, CancellationToken cancellationToken = default)
     {
         EnsureRange(request);
         var centerId = _centerScopeGate.RequireCenterId();
         var sessions = await _unitOfWork.GamingSessions.GetCompletedInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
 
-        var byDevice = new List<SessionRevenueByDeviceDto>();
-        var grouped = sessions.GroupBy(s => s.DeviceId);
-        foreach (var group in grouped)
+        // GetCompletedInRangeAsync eager-loads Device; only fall back to a single center-wide lookup if any navigation is null.
+        Dictionary<Guid, Domain.Entities.Gaming.Device>? fallbackDevices = null;
+        if (sessions.Any(s => s.Device is null))
         {
-            var device = await _unitOfWork.Devices.GetByIdForCenterAsync(group.Key, centerId, cancellationToken);
-            byDevice.Add(new SessionRevenueByDeviceDto
-            {
-                DeviceId = group.Key,
-                DeviceName = device?.Name ?? string.Empty,
-                SessionCount = group.Count(),
-                Revenue = group.Sum(s => s.ManualPlayCost ?? 0)
-            });
+            var devices = await _unitOfWork.Devices.GetDevicesByCenterAsync(centerId, null, cancellationToken);
+            fallbackDevices = devices.ToDictionary(d => d.Id);
         }
 
-        var typed = new List<(DeviceType Type, decimal Cost)>();
-        foreach (var s in sessions)
-        {
-            var device = await _unitOfWork.Devices.GetByIdForCenterAsync(s.DeviceId, centerId, cancellationToken);
-            typed.Add((device?.DeviceType ?? DeviceType.PC, s.ManualPlayCost ?? 0));
-        }
+        Domain.Entities.Gaming.Device? ResolveDevice(Domain.Entities.Gaming.GamingSession session)
+            => session.Device ?? fallbackDevices?.GetValueOrDefault(session.DeviceId);
+
+        var byDevice = sessions
+            .GroupBy(s => s.DeviceId)
+            .Select(group =>
+            {
+                var device = ResolveDevice(group.First());
+                return new SessionRevenueByDeviceDto
+                {
+                    DeviceId = group.Key,
+                    DeviceName = device?.Name ?? string.Empty,
+                    SessionCount = group.Count(),
+                    Revenue = group.Sum(s => s.ManualPlayCost ?? 0)
+                };
+            })
+            .ToList();
+
+        var byDeviceType = sessions
+            .GroupBy(s => ResolveDevice(s)?.DeviceType ?? DeviceType.PC)
+            .Select(g => new SessionRevenueByDeviceTypeDto
+            {
+                DeviceType = g.Key,
+                SessionCount = g.Count(),
+                Revenue = g.Sum(s => s.ManualPlayCost ?? 0)
+            })
+            .ToList();
 
         return new SessionReportDto
         {
@@ -52,15 +70,7 @@ public class ReportService : IReportService
                 acc + ((s.EndTimeUtc ?? s.StartTimeUtc) - s.StartTimeUtc)),
             TotalPlayRevenue = sessions.Sum(s => s.ManualPlayCost ?? 0),
             ByDevice = byDevice,
-            ByDeviceType = typed
-                .GroupBy(t => t.Type)
-                .Select(g => new SessionRevenueByDeviceTypeDto
-                {
-                    DeviceType = g.Key,
-                    SessionCount = g.Count(),
-                    Revenue = g.Sum(x => x.Cost)
-                })
-                .ToList()
+            ByDeviceType = byDeviceType
         };
     }
 
@@ -126,7 +136,7 @@ public class ReportService : IReportService
         var centerId = _centerScopeGate.RequireCenterId();
 
         var sessions = await _unitOfWork.GamingSessions.GetCompletedInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
-        var sales = await _unitOfWork.Sales.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
+        var sales = await _unitOfWork.Sales.GetHeadersByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
         var purchases = await _unitOfWork.Purchases.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
         var expenses = await _unitOfWork.Expenses.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, null, cancellationToken);
 
@@ -147,7 +157,7 @@ public class ReportService : IReportService
         var centerId = _centerScopeGate.RequireCenterId();
 
         var sessions = await _unitOfWork.GamingSessions.GetCompletedInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
-        var sales = await _unitOfWork.Sales.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
+        var sales = await _unitOfWork.Sales.GetHeadersByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
         var purchases = await _unitOfWork.Purchases.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
         var expenses = await _unitOfWork.Expenses.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, null, cancellationToken);
 

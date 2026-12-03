@@ -12,6 +12,7 @@ public class SaleConfiguration : IEntityTypeConfiguration<Sale>
         builder.HasKey(s => s.Id);
         builder.Property(s => s.TotalAmount).HasPrecision(18, 2);
         builder.HasIndex(s => new { s.CenterId, s.SaleNumber }).IsUnique();
+        builder.HasIndex(s => new { s.CenterId, s.SaleDateTimeUtc });
 
         builder.HasOne(s => s.Center)
             .WithMany(c => c.Sales)

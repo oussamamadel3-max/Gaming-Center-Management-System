@@ -508,7 +508,7 @@ namespace Infrastructure.Migrations
                         .IsUnique()
                         .HasFilter("\"Status\" = 1");
 
-                    b.HasIndex("CenterId", "Status");
+                    b.HasIndex("CenterId", "Status", "EndTimeUtc");
 
                     b.ToTable("GamingSessions", "gaming");
                 });
@@ -639,6 +639,8 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("GamingSessionId");
+
+                    b.HasIndex("CenterId", "SaleDateTimeUtc");
 
                     b.HasIndex("CenterId", "SaleNumber")
                         .IsUnique();

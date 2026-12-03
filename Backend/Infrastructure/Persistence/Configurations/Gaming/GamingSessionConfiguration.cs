@@ -17,7 +17,7 @@ public class GamingSessionConfiguration : IEntityTypeConfiguration<GamingSession
             .IsUnique()
             .HasFilter($"\"Status\" = {(int)SessionStatus.Active}");
 
-        builder.HasIndex(s => new { s.CenterId, s.Status });
+        builder.HasIndex(s => new { s.CenterId, s.Status, s.EndTimeUtc });
 
         builder.HasOne(s => s.Center)
             .WithMany(c => c.GamingSessions)

@@ -45,6 +45,21 @@ public class SaleRepository : Repository<Sale>, ISaleRepository
             .OrderByDescending(s => s.SaleDateTimeUtc)
             .ToListAsync(cancellationToken);
 
+    /// <summary>
+    /// Returns sale headers (without joining SaleItems) for summary, profit, ledger, and dashboard queries.
+    /// </summary>
+    public async Task<IReadOnlyList<Sale>> GetHeadersByCenterInRangeAsync(
+        Guid centerId,
+        DateTimeOffset fromUtc,
+        DateTimeOffset toUtc,
+        CancellationToken cancellationToken = default)
+        => await DbSet.AsNoTracking()
+            .Where(s => s.CenterId == centerId
+                        && s.SaleDateTimeUtc >= fromUtc
+                        && s.SaleDateTimeUtc <= toUtc)
+            .OrderByDescending(s => s.SaleDateTimeUtc)
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<(string ItemName, SaleItemCategory Category)>> SuggestItemsAsync(
         Guid centerId,
         string prefix,

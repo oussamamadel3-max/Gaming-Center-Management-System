@@ -41,7 +41,7 @@ public class DashboardService : IDashboardService
         var activeSessions = await _unitOfWork.GamingSessions.GetActiveSessionsByCenterAsync(centerId, cancellationToken);
 
         var completedInPeriod = await _unitOfWork.GamingSessions.GetCompletedInRangeAsync(centerId, fromUtc, toUtc, cancellationToken);
-        var salesInPeriod = await _unitOfWork.Sales.GetByCenterInRangeAsync(centerId, fromUtc, toUtc, cancellationToken);
+        var salesInPeriod = await _unitOfWork.Sales.GetHeadersByCenterInRangeAsync(centerId, fromUtc, toUtc, cancellationToken);
         var purchasesInPeriod = await _unitOfWork.Purchases.GetByCenterInRangeAsync(centerId, fromUtc, toUtc, cancellationToken);
         var expensesInPeriod = await _unitOfWork.Expenses.GetByCenterInRangeAsync(centerId, fromUtc, toUtc, null, cancellationToken);
 
