@@ -1,0 +1,160 @@
+{
+  "@@locale": "en",
+  "@@last_modified": "2025-01-01",
+
+  "appName": "My App",
+  "@appName": { "description": "The name of the application" },
+
+
+
+ "appTitle": "Field Training App",
+  "loginTitle": "Sign In",
+  "loginUsername": "Username",
+  "loginPassword": "Password",
+  "loginProvider": "Organization",
+  "loginProviderHint": "Select organization",
+  "loginSubmit": "Sign In",
+  "loginSupportLink": "Need help?",
+  "loginErrorGeneric": "Invalid username or password",
+  "loginErrorSuspended": "This account is suspended. Contact your administrator",
+  "loginErrorRequired": "This field is required",
+  "sessionExpiredTitle": "Session Expired",
+  "sessionExpiredMessage": "Please sign in again to continue",
+  "homeTitle": "Home",
+  "logoutConfirm": "Are you sure you want to sign out?",
+  "networkErrorMessage": "Could not reach the server. Retrying",
+  "offlineBanner": "You are offline — showing locally cached data",
+
+  "ok": "OK",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "edit": "Edit",
+  "add": "Add",
+  "close": "Close",
+  "confirm": "Confirm",
+  "back": "Back",
+  "next": "Next",
+  "done": "Done",
+  "retry": "Retry",
+  "refresh": "Refresh",
+  "search": "Search",
+  "clear": "Clear",
+  "submit": "Submit",
+  "continueText": "Continue",
+  "skip": "Skip",
+  "yes": "Yes",
+  "no": "No",
+  "system" :"System",
+  "dark": "Dark",
+  "light" : "Light",
+  "arabic" : "Arabic",
+  "english" : "English",
+
+
+
+  "loading": "Loading...",
+  "pleaseWait": "Please wait...",
+  "noData": "No data available",
+  "noResults": "No results found",
+  "error": "Error",
+  "success": "Success",
+  "warning": "Warning",
+  "info": "Information",
+
+  "generalError": "Something went wrong. Please try again.",
+  "networkError": "No internet connection. Please check your network.",
+  "serverError": "Server error. Please try again later.",
+  "timeoutError": "Request timed out. Please try again.",
+  "unauthorizedError": "Session expired. Please login again.",
+
+  "login": "Login",
+  "logout": "Logout",
+  "register": "Register",
+  "email": "Email",
+  "password": "Password",
+  "confirmPassword": "Confirm Password",
+  "forgotPassword": "Forgot Password?",
+  "resetPassword": "Reset Password",
+  "fullName": "Full Name",
+  "username": "Username",
+  "phoneNumber": "Phone Number",
+  "createAccount": "Create Account",
+  "alreadyHaveAccount": "Already have an account? Login",
+  "dontHaveAccount": "Don't have an account? Register",
+
+  "emailRequired": "Email is required",
+  "emailInvalid": "Please enter a valid email",
+  "passwordRequired": "Password is required",
+  "passwordTooShort": "Password must be at least 8 characters",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "nameRequired": "Name is required",
+  "phoneRequired": "Phone number is required",
+  "fieldRequired": "This field is required",
+
+  "home": "Home",
+  "profile": "Profile",
+  "settings": "Settings",
+  "notifications": "Notifications",
+  "messages": "Messages",
+  "favorites": "Favorites",
+  "history": "History",
+  "help": "Help",
+  "about": "About",
+  "terms": "Terms of Service",
+  "privacy": "Privacy Policy",
+  "contact": "Contact Us",
+
+  "language": "Language",
+  "theme": "Theme",
+  "darkMode": "Dark Mode",
+  "lightMode": "Light Mode",
+  "systemTheme": "System Default",
+  "fontSize": "Font Size",
+  "notifications_settings": "Notification Settings",
+  "account": "Account",
+  "security": "Security",
+  "changePassword": "Change Password",
+  "deleteAccount": "Delete Account",
+
+  "welcomeBack": "Welcome back, {name}!",
+  "@welcomeBack": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "itemCount": "{count, plural, =0{No items} =1{1 item} other{{count} items}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "notificationsCount": "{count, plural, =0{No notifications} =1{1 notification} other{{count} notifications}}",
+  "@notificationsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "deleteConfirmation": "Are you sure you want to delete {item}?",
+  "@deleteConfirmation": {
+    "placeholders": {
+      "item": { "type": "String" }
+    }
+  },
+
+  "lastUpdated": "Last updated: {date}",
+  "@lastUpdated": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+
+  "demoContinueAsGuest": "Continue as guest",
+  "demoOpenPosts": "Open dummy posts",
+  "postsTitle": "Posts",
+  "postsEmptyTitle": "No posts yet",
+  "postsEmptySubtitle": "There are no posts to show right now."
+}

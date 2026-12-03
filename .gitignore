@@ -8,3 +8,15 @@ appsettings.Local.json
 **/storage/uploads/**
 !**/storage/uploads/.gitkeep
 *.DotSettings.user
+
+
+
+## Cursor
+.cursor/
+
+## AGENTS.md
+AGENTS.md
+
+
+## docs 
+docs/
