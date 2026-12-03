@@ -69,12 +69,6 @@ public static class SystemPermissions
         public const string View = "Dashboard.View";
     }
 
-    public static class AuditLog
-    {
-        public const string Module = "AuditLog";
-        public const string View = "AuditLog.View";
-    }
-
     /// <summary>Service provider (platform operator) permissions.</summary>
     public static class ServiceProvider
     {

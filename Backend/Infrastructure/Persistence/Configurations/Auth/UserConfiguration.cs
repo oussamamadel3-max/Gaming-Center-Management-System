@@ -11,7 +11,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.ToTable("AspNetUsers", "public");
 
         builder.Property(u => u.FullName).HasMaxLength(250).IsRequired();
-        builder.Property(u => u.LoginLockoutTier).HasDefaultValue(0);
         builder.HasIndex(u => u.CenterId);
 
         builder.HasMany(u => u.UserPermissions)

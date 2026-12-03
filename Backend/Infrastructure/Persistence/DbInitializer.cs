@@ -175,7 +175,6 @@ public static class DbInitializer
 
             (SystemPermissions.Reports.View, "View reports", SystemPermissions.Reports.Module),
             (SystemPermissions.Dashboard.View, "View dashboard", SystemPermissions.Dashboard.Module),
-            (SystemPermissions.AuditLog.View, "View audit log", SystemPermissions.AuditLog.Module),
 
             (SystemPermissions.ServiceProvider.ManageCenters, "Manage centers (service provider)", SystemPermissions.ServiceProvider.Module)
         };
