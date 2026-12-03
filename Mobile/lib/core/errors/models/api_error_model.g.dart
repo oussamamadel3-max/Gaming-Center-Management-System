@@ -6,10 +6,10 @@ part of 'api_error_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ApiErrorModelImpl _$$ApiErrorModelImplFromJson(Map<String, dynamic> json) =>
-    _$ApiErrorModelImpl(
+_ApiErrorModel _$ApiErrorModelFromJson(Map<String, dynamic> json) =>
+    _ApiErrorModel(
       success: json['success'] as bool? ?? false,
-      errorCode: json['errorCode'] as String?,
+      errorCode: json['code'] as String?,
       message: json['message'] as String?,
       errors:
           (json['errors'] as Map<String, dynamic>?)?.map(
@@ -22,10 +22,10 @@ _$ApiErrorModelImpl _$$ApiErrorModelImplFromJson(Map<String, dynamic> json) =>
       timestamp: json['timestamp'] as String?,
     );
 
-Map<String, dynamic> _$$ApiErrorModelImplToJson(_$ApiErrorModelImpl instance) =>
+Map<String, dynamic> _$ApiErrorModelToJson(_ApiErrorModel instance) =>
     <String, dynamic>{
       'success': instance.success,
-      'errorCode': instance.errorCode,
+      'code': instance.errorCode,
       'message': instance.message,
       'errors': instance.errors,
       'timestamp': instance.timestamp,

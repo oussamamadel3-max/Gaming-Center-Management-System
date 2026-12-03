@@ -58,27 +58,6 @@ abstract final class ErrorMapper {
 
   /// تحويل أخطاء HTTP إلى Failure مناسب حسب Status Code.
   static Failure _mapHttpException(HttpException e) {
-    // الرموز الحكومية تُحفظ كـ errorCode على ServerFailure أو HttpErrorFailure
-    // وليست أنواعاً منفصلة من Failure.
-    if (ApiErrorCodes.isLicenseError(e.errorCode)) {
-      final message = ApiErrorCodes.getMessage(
-        e.errorCode,
-        fallback: 'حدث خطأ متعلق بالترخيص',
-      );
-      if (e.statusCode >= 500) {
-        return ServerFailure(
-          message: message,
-          errorCode: e.errorCode,
-          retryable: e.statusCode == 503,
-        );
-      }
-      return HttpErrorFailure(
-        statusCode: e.statusCode,
-        message: message,
-        errorCode: e.errorCode,
-      );
-    }
-
     return switch (e.statusCode) {
       // جلسة غير صالحة أو Token منتهي.
       401 => UnauthorizedFailure(

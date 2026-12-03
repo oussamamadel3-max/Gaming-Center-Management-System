@@ -8,11 +8,11 @@
 // - الاحتفاظ بمعلومات الخطأ القادمة من الخادم.
 // - توفير بيانات يستخدمها ErrorMapper لتحويلها إلى Failure.
 //
-// مثال Response:
+// مثال Response (مطابق لـ API/Infrastructure/ApiResponse.cs):
 // {
 //   "success": false,
-//   "errorCode": "USER_NOT_FOUND",
-//   "message": "User not found",
+//   "code": "RESOURCE_NOT_FOUND",
+//   "message": "المورد المطلوب غير موجود.",
 //   "errors": {
 //     "email": ["Invalid email"]
 //   }
@@ -29,13 +29,16 @@ part 'api_error_model.g.dart';
 
 /// Model يمثل استجابة الخطأ القادمة من Backend.
 @freezed
-class ApiErrorModel with _$ApiErrorModel {
+abstract class ApiErrorModel with _$ApiErrorModel {
   const factory ApiErrorModel({
     /// حالة العملية، تكون false عند وجود خطأ.
     @Default(false) bool success,
 
     /// رمز الخطأ المعرف من Backend.
-    String? errorCode,
+    ///
+    /// Backend يرسل هذا الحقل باسم "code" (انظر API/Infrastructure/ApiResponse.cs)،
+    /// لذلك وجب تحديد @JsonKey هنا رغم اختلاف اسم الخاصية في Dart.
+    @JsonKey(name: 'code') String? errorCode,
 
     /// رسالة الخطأ القادمة من الخادم.
     ///
