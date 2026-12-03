@@ -1,0 +1,10 @@
+﻿## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+appsettings.Local.json
+**/storage/uploads/**
+!**/storage/uploads/.gitkeep
+*.DotSettings.user

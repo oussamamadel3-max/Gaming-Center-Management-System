@@ -1,0 +1,54 @@
+using API.Attributes;
+using API.Infrastructure;
+using Application.Common.Permissions;
+using Application.Dtos.Sessions;
+using Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace API.Controllers;
+
+[Authorize]
+[Route("api/[controller]")]
+[ApiController]
+public class SessionsController : ControllerBase
+{
+    private readonly IGamingSessionService _sessions;
+
+    public SessionsController(IGamingSessionService sessions)
+    {
+        _sessions = sessions;
+    }
+
+    [HttpPost("start/{deviceId:guid}")]
+    [AuthorizePermission(SystemPermissions.Sessions.Start)]
+    public async Task<IResult> Start(Guid deviceId, CancellationToken cancellationToken)
+    {
+        var data = await _sessions.StartAsync(deviceId, cancellationToken);
+        return ApiResponse.Success("تم بدء الجلسة.", data, StatusCodes.Status201Created);
+    }
+
+    [HttpPost("{sessionId:guid}/end")]
+    [AuthorizePermission(SystemPermissions.Sessions.End)]
+    public async Task<IResult> End(Guid sessionId, [FromBody] EndSessionRequest request, CancellationToken cancellationToken)
+    {
+        var data = await _sessions.EndAsync(sessionId, request, cancellationToken);
+        return ApiResponse.Success("تم إنهاء الجلسة.", data);
+    }
+
+    [HttpGet("active")]
+    [AuthorizePermission(SystemPermissions.Sessions.View)]
+    public async Task<IResult> Active(CancellationToken cancellationToken)
+    {
+        var data = await _sessions.GetActiveSessionsAsync(cancellationToken);
+        return ApiResponse.Success("تم جلب الجلسات النشطة.", data);
+    }
+
+    [HttpGet("{sessionId:guid}")]
+    [AuthorizePermission(SystemPermissions.Sessions.View)]
+    public async Task<IResult> GetById(Guid sessionId, CancellationToken cancellationToken)
+    {
+        var data = await _sessions.GetByIdAsync(sessionId, cancellationToken);
+        return ApiResponse.Success("تم جلب الجلسة.", data);
+    }
+}

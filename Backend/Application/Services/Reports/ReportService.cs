@@ -1,0 +1,147 @@
+using Application.Common.Security;
+using Application.Dtos.Reports;
+using Application.Exceptions;
+using Application.Interfaces.Repositories;
+using Application.Interfaces.Services;
+using Domain.Enums;
+
+namespace Application.Services.Reports;
+
+public class ReportService : IReportService
+{
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly CenterScopeGate _centerScopeGate;
+
+    public ReportService(IUnitOfWork unitOfWork, CenterScopeGate centerScopeGate)
+    {
+        _unitOfWork = unitOfWork;
+        _centerScopeGate = centerScopeGate;
+    }
+
+    public async Task<SessionReportDto> GetSessionReportAsync(DateRangeRequest request, CancellationToken cancellationToken = default)
+    {
+        EnsureRange(request);
+        var centerId = _centerScopeGate.RequireCenterId();
+        var sessions = await _unitOfWork.GamingSessions.GetCompletedInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
+
+        var byDevice = new List<SessionRevenueByDeviceDto>();
+        var grouped = sessions.GroupBy(s => s.DeviceId);
+        foreach (var group in grouped)
+        {
+            var device = await _unitOfWork.Devices.GetByIdForCenterAsync(group.Key, centerId, cancellationToken);
+            byDevice.Add(new SessionRevenueByDeviceDto
+            {
+                DeviceId = group.Key,
+                DeviceName = device?.Name ?? string.Empty,
+                SessionCount = group.Count(),
+                Revenue = group.Sum(s => s.ManualPlayCost ?? 0)
+            });
+        }
+
+        var typed = new List<(DeviceType Type, decimal Cost)>();
+        foreach (var s in sessions)
+        {
+            var device = await _unitOfWork.Devices.GetByIdForCenterAsync(s.DeviceId, centerId, cancellationToken);
+            typed.Add((device?.DeviceType ?? DeviceType.PC, s.ManualPlayCost ?? 0));
+        }
+
+        return new SessionReportDto
+        {
+            SessionCount = sessions.Count,
+            TotalPlayTime = sessions.Aggregate(TimeSpan.Zero, (acc, s) =>
+                acc + ((s.EndTimeUtc ?? s.StartTimeUtc) - s.StartTimeUtc)),
+            TotalPlayRevenue = sessions.Sum(s => s.ManualPlayCost ?? 0),
+            ByDevice = byDevice,
+            ByDeviceType = typed
+                .GroupBy(t => t.Type)
+                .Select(g => new SessionRevenueByDeviceTypeDto
+                {
+                    DeviceType = g.Key,
+                    SessionCount = g.Count(),
+                    Revenue = g.Sum(x => x.Cost)
+                })
+                .ToList()
+        };
+    }
+
+    public async Task<SalesReportDto> GetSalesReportAsync(DateRangeRequest request, CancellationToken cancellationToken = default)
+    {
+        EnsureRange(request);
+        var centerId = _centerScopeGate.RequireCenterId();
+        var sales = await _unitOfWork.Sales.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
+
+        var items = sales.SelectMany(s => s.Items ?? Enumerable.Empty<Domain.Entities.Gaming.SaleItem>()).ToList();
+
+        return new SalesReportDto
+        {
+            TotalSales = sales.Sum(s => s.TotalAmount),
+            SessionLinkedSales = sales.Where(s => s.GamingSessionId.HasValue).Sum(s => s.TotalAmount),
+            IndependentSales = sales.Where(s => !s.GamingSessionId.HasValue).Sum(s => s.TotalAmount),
+            ByItem = items
+                .GroupBy(i => i.ItemName)
+                .Select(g => new SalesByItemDto
+                {
+                    ItemName = g.Key,
+                    Quantity = g.Sum(x => x.Quantity),
+                    TotalAmount = g.Sum(x => x.LineTotal)
+                })
+                .OrderByDescending(x => x.TotalAmount)
+                .ToList(),
+            ByCategory = items
+                .GroupBy(i => i.Category)
+                .Select(g => new SalesByCategoryDto
+                {
+                    Category = g.Key,
+                    TotalAmount = g.Sum(x => x.LineTotal)
+                })
+                .ToList()
+        };
+    }
+
+    public async Task<OutgoingsReportDto> GetOutgoingsReportAsync(DateRangeRequest request, CancellationToken cancellationToken = default)
+    {
+        EnsureRange(request);
+        var centerId = _centerScopeGate.RequireCenterId();
+        var purchases = await _unitOfWork.Purchases.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
+        var expenses = await _unitOfWork.Expenses.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, null, cancellationToken);
+
+        return new OutgoingsReportDto
+        {
+            TotalPurchases = purchases.Sum(p => p.TotalPaidAmount),
+            TotalExpenses = expenses.Sum(e => e.Amount),
+            PurchasesByCategory = purchases
+                .GroupBy(p => p.Category)
+                .Select(g => new PurchasesByCategoryDto { Category = g.Key, TotalAmount = g.Sum(x => x.TotalPaidAmount) })
+                .ToList(),
+            ExpensesByCategory = expenses
+                .GroupBy(e => e.Category)
+                .Select(g => new ExpensesByCategoryDto { Category = g.Key, TotalAmount = g.Sum(x => x.Amount) })
+                .ToList()
+        };
+    }
+
+    public async Task<ProfitReportDto> GetProfitReportAsync(DateRangeRequest request, CancellationToken cancellationToken = default)
+    {
+        EnsureRange(request);
+        var centerId = _centerScopeGate.RequireCenterId();
+
+        var sessions = await _unitOfWork.GamingSessions.GetCompletedInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
+        var sales = await _unitOfWork.Sales.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
+        var purchases = await _unitOfWork.Purchases.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
+        var expenses = await _unitOfWork.Expenses.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, null, cancellationToken);
+
+        return new ProfitReportDto
+        {
+            PlayRevenue = sessions.Sum(s => s.ManualPlayCost ?? 0),
+            SalesRevenue = sales.Sum(s => s.TotalAmount),
+            TotalPurchases = purchases.Sum(p => p.TotalPaidAmount),
+            TotalExpenses = expenses.Sum(e => e.Amount)
+        };
+    }
+
+    private static void EnsureRange(DateRangeRequest request)
+    {
+        if (request.ToUtc < request.FromUtc)
+            throw new BadRequestException("تاريخ النهاية يجب أن يكون بعد أو يساوي تاريخ البداية.");
+    }
+}
