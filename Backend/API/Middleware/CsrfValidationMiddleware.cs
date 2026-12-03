@@ -1,3 +1,4 @@
+using API.Extensions;
 using API.Infrastructure;
 
 namespace API.Middleware;
@@ -6,7 +7,7 @@ public class CsrfValidationMiddleware
 {
     private readonly RequestDelegate _next;
     private const string CsrfHeaderName = "X-CSRF-TOKEN";
-    private const string CsrfCookieName = "csrf_token";
+    private const string CsrfCookieName = JwtAuthenticationExtensions.CsrfCookieName;
 
     public CsrfValidationMiddleware(RequestDelegate next)
     {
@@ -38,6 +39,16 @@ public class CsrfValidationMiddleware
         if (path.StartsWith("/api/Auth/login", StringComparison.OrdinalIgnoreCase) ||
             path.StartsWith("/api/Auth/refresh", StringComparison.OrdinalIgnoreCase) ||
             path.StartsWith("/health", StringComparison.OrdinalIgnoreCase))
+        {
+            await _next(context);
+            return;
+        }
+
+        // CSRF only matters for the cookie-based (web) auth flow, where the browser attaches
+        // the access_token cookie automatically on cross-site requests. A request authenticated
+        // purely via a Bearer header (mobile/Flutter) requires the client to deliberately attach
+        // it, which a cross-site attacker page cannot do, so it is exempt from this check.
+        if (!context.Request.Cookies.ContainsKey(JwtAuthenticationExtensions.AccessTokenCookieName))
         {
             await _next(context);
             return;

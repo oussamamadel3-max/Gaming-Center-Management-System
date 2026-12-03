@@ -51,4 +51,12 @@ public class ReportsController : ControllerBase
         var data = await _reports.GetProfitReportAsync(request, cancellationToken);
         return ApiResponse.Success("تقرير الأرباح.", data);
     }
+
+    [HttpGet("ledger")]
+    [AuthorizePermission(SystemPermissions.Reports.View)]
+    public async Task<IResult> Ledger([FromQuery] LedgerRequest request, CancellationToken cancellationToken)
+    {
+        var data = await _reports.GetLedgerAsync(request, cancellationToken);
+        return ApiResponse.Success("سجل الحركات المالية للوارد والصادر.", data);
+    }
 }

@@ -18,11 +18,7 @@ public class AppDbContext : IdentityDbContext<User, Role, string>
     public DbSet<UserRoleAssociation> UserRoleAssociations => Set<UserRoleAssociation>();
     public DbSet<UserRefreshToken> UserRefreshTokens => Set<UserRefreshToken>();
     public DbSet<AuthenticationSession> AuthenticationSessions => Set<AuthenticationSession>();
-    public DbSet<FieldPermission> FieldPermissions => Set<FieldPermission>();
-    public DbSet<UserFieldPermission> UserFieldPermissions => Set<UserFieldPermission>();
-    public DbSet<RoleFieldPermission> RoleFieldPermissions => Set<RoleFieldPermission>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
-    public DbSet<Attachment> Attachments => Set<Attachment>();
 
     public DbSet<Center> Centers => Set<Center>();
     public DbSet<Device> Devices => Set<Device>();
@@ -35,6 +31,8 @@ public class AppDbContext : IdentityDbContext<User, Role, string>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        // Needed for the GIN trigram index backing SaleItem.ItemName auto-suggest (NFR-002).
+        builder.HasPostgresExtension("pg_trgm");
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
 }

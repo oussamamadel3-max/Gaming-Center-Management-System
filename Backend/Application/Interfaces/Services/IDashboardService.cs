@@ -4,5 +4,5 @@ namespace Application.Interfaces.Services;
 
 public interface IDashboardService
 {
-    Task<DashboardDto> GetDashboardAsync(CancellationToken cancellationToken = default);
+    Task<DashboardDto> GetDashboardAsync(DashboardRequest request, CancellationToken cancellationToken = default);
 }

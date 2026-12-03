@@ -139,6 +139,70 @@ public class ReportService : IReportService
         };
     }
 
+    public async Task<LedgerDto> GetLedgerAsync(LedgerRequest request, CancellationToken cancellationToken = default)
+    {
+        if (request.ToUtc < request.FromUtc)
+            throw new BadRequestException("تاريخ النهاية يجب أن يكون بعد أو يساوي تاريخ البداية.");
+
+        var centerId = _centerScopeGate.RequireCenterId();
+
+        var sessions = await _unitOfWork.GamingSessions.GetCompletedInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
+        var sales = await _unitOfWork.Sales.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
+        var purchases = await _unitOfWork.Purchases.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
+        var expenses = await _unitOfWork.Expenses.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, null, cancellationToken);
+
+        var entries = new List<LedgerEntryDto>();
+
+        entries.AddRange(sessions.Select(s => new LedgerEntryDto
+        {
+            Id = s.Id,
+            DateUtc = s.EndTimeUtc ?? s.StartTimeUtc,
+            Type = LedgerTransactionType.PlaySessionIncome,
+            Amount = s.ManualPlayCost ?? 0,
+            Description = s.Device is not null ? $"جلسة لعب - {s.Device.Name}" : "جلسة لعب"
+        }));
+
+        entries.AddRange(sales.Select(s => new LedgerEntryDto
+        {
+            Id = s.Id,
+            DateUtc = s.SaleDateTimeUtc,
+            Type = LedgerTransactionType.SalesIncome,
+            Amount = s.TotalAmount,
+            Description = $"عملية بيع رقم {s.SaleNumber}"
+        }));
+
+        entries.AddRange(purchases.Select(p => new LedgerEntryDto
+        {
+            Id = p.Id,
+            DateUtc = p.PurchaseDateTimeUtc,
+            Type = LedgerTransactionType.Purchase,
+            Amount = p.TotalPaidAmount,
+            Description = string.IsNullOrWhiteSpace(p.Description) ? p.ItemName : $"{p.ItemName} - {p.Description}"
+        }));
+
+        entries.AddRange(expenses.Select(e => new LedgerEntryDto
+        {
+            Id = e.Id,
+            DateUtc = e.ExpenseDateTimeUtc,
+            Type = LedgerTransactionType.OperationalExpense,
+            Amount = e.Amount,
+            Description = string.IsNullOrWhiteSpace(e.Description) ? e.Category.ToString() : e.Description
+        }));
+
+        var filteredEntries = request.Type.HasValue
+            ? entries.Where(e => e.Type == request.Type.Value)
+            : entries;
+
+        return new LedgerDto
+        {
+            Entries = filteredEntries.OrderByDescending(e => e.DateUtc).ToList(),
+            TotalPlaySessionIncome = sessions.Sum(s => s.ManualPlayCost ?? 0),
+            TotalSalesIncome = sales.Sum(s => s.TotalAmount),
+            TotalPurchases = purchases.Sum(p => p.TotalPaidAmount),
+            TotalOperationalExpenses = expenses.Sum(e => e.Amount)
+        };
+    }
+
     private static void EnsureRange(DateRangeRequest request)
     {
         if (request.ToUtc < request.FromUtc)

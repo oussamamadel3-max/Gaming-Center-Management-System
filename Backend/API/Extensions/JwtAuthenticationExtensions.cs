@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using API.Infrastructure;
 using Application.Options;
@@ -10,6 +11,7 @@ public static class JwtAuthenticationExtensions
 {
     public const string AccessTokenCookieName = "access_token";
     public const string RefreshTokenCookieName = "refresh_token";
+    public const string CsrfCookieName = "csrf_token";
 
     public static IServiceCollection AddJwtAuthentication(
         this IServiceCollection services,
@@ -113,11 +115,24 @@ public static class JwtAuthenticationExtensions
             Expires = DateTimeOffset.UtcNow.AddDays(refreshDays),
             Path = "/api/Auth"
         });
+
+        // Double-submit CSRF cookie: must be readable by client-side JS so it can be echoed
+        // back in the X-CSRF-TOKEN header; only meaningful for the cookie-based (web) auth flow.
+        var csrfToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+        response.Cookies.Append(CsrfCookieName, csrfToken, new CookieOptions
+        {
+            HttpOnly = false,
+            Secure = secure == CookieSecurePolicy.Always || !environment.IsDevelopment(),
+            SameSite = SameSiteMode.Lax,
+            Expires = DateTimeOffset.UtcNow.AddMinutes(accessMinutes),
+            Path = "/"
+        });
     }
 
     public static void ClearAuthCookies(this HttpResponse response)
     {
         response.Cookies.Delete(AccessTokenCookieName, new CookieOptions { Path = "/" });
         response.Cookies.Delete(RefreshTokenCookieName, new CookieOptions { Path = "/api/Auth" });
+        response.Cookies.Delete(CsrfCookieName, new CookieOptions { Path = "/" });
     }
 }

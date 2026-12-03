@@ -8,4 +8,5 @@ public interface IReportService
     Task<SalesReportDto> GetSalesReportAsync(DateRangeRequest request, CancellationToken cancellationToken = default);
     Task<OutgoingsReportDto> GetOutgoingsReportAsync(DateRangeRequest request, CancellationToken cancellationToken = default);
     Task<ProfitReportDto> GetProfitReportAsync(DateRangeRequest request, CancellationToken cancellationToken = default);
+    Task<LedgerDto> GetLedgerAsync(LedgerRequest request, CancellationToken cancellationToken = default);
 }

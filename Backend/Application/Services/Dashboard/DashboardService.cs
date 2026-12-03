@@ -17,31 +17,50 @@ public class DashboardService : IDashboardService
         _centerScopeGate = centerScopeGate;
     }
 
-    public async Task<DashboardDto> GetDashboardAsync(CancellationToken cancellationToken = default)
+    public async Task<DashboardDto> GetDashboardAsync(DashboardRequest request, CancellationToken cancellationToken = default)
     {
         var centerId = _centerScopeGate.RequireCenterId();
         var now = DateTimeOffset.UtcNow;
-        var startOfDay = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.Zero);
 
+        DateTimeOffset fromUtc;
+        DateTimeOffset toUtc;
+        if (request.FromUtc.HasValue && request.ToUtc.HasValue)
+        {
+            fromUtc = request.FromUtc.Value;
+            toUtc = request.ToUtc.Value;
+        }
+        else
+        {
+            fromUtc = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.Zero);
+            toUtc = now;
+        }
+
+        // Device status counts and active-session count are always instantaneous (FR-026),
+        // regardless of the selected reporting period.
         var devices = await _unitOfWork.Devices.GetDevicesByCenterAsync(centerId, null, cancellationToken);
         var activeSessions = await _unitOfWork.GamingSessions.GetActiveSessionsByCenterAsync(centerId, cancellationToken);
-        var completedToday = await _unitOfWork.GamingSessions.GetCompletedInRangeAsync(centerId, startOfDay, now, cancellationToken);
-        var salesToday = await _unitOfWork.Sales.GetByCenterInRangeAsync(centerId, startOfDay, now, cancellationToken);
-        var purchasesToday = await _unitOfWork.Purchases.GetByCenterInRangeAsync(centerId, startOfDay, now, cancellationToken);
-        var expensesToday = await _unitOfWork.Expenses.GetByCenterInRangeAsync(centerId, startOfDay, now, null, cancellationToken);
+
+        var completedInPeriod = await _unitOfWork.GamingSessions.GetCompletedInRangeAsync(centerId, fromUtc, toUtc, cancellationToken);
+        var salesInPeriod = await _unitOfWork.Sales.GetByCenterInRangeAsync(centerId, fromUtc, toUtc, cancellationToken);
+        var purchasesInPeriod = await _unitOfWork.Purchases.GetByCenterInRangeAsync(centerId, fromUtc, toUtc, cancellationToken);
+        var expensesInPeriod = await _unitOfWork.Expenses.GetByCenterInRangeAsync(centerId, fromUtc, toUtc, null, cancellationToken);
 
         return new DashboardDto
         {
             ServerUtcNow = now,
+            FromUtc = fromUtc,
+            ToUtc = toUtc,
             AvailableDevices = devices.Count(d => d.Status == DeviceStatus.Available),
             BusyDevices = devices.Count(d => d.Status == DeviceStatus.Busy),
             MaintenanceDevices = devices.Count(d => d.Status == DeviceStatus.Maintenance),
             DisabledDevices = devices.Count(d => d.Status == DeviceStatus.Disabled),
             ActiveSessions = activeSessions.Count,
-            TodayPlayRevenue = completedToday.Sum(s => s.ManualPlayCost ?? 0),
-            TodaySalesRevenue = salesToday.Sum(s => s.TotalAmount),
-            TodayPurchases = purchasesToday.Sum(p => p.TotalPaidAmount),
-            TodayExpenses = expensesToday.Sum(e => e.Amount)
+            CompletedSessionsCount = completedInPeriod.Count,
+            SalesCount = salesInPeriod.Count,
+            PlayRevenue = completedInPeriod.Sum(s => s.ManualPlayCost ?? 0),
+            SalesRevenue = salesInPeriod.Sum(s => s.TotalAmount),
+            Purchases = purchasesInPeriod.Sum(p => p.TotalPaidAmount),
+            OperationalExpenses = expensesInPeriod.Sum(e => e.Amount)
         };
     }
 }

@@ -20,64 +20,8 @@ namespace Infrastructure.Migrations
                 .HasAnnotation("ProductVersion", "10.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
-
-            modelBuilder.Entity("Domain.Entities.Attachment", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("CenterId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("ContentType")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("character varying(150)");
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasMaxLength(260)
-                        .HasColumnType("character varying(260)");
-
-                    b.Property<Guid?>("OwnerGuid")
-                        .HasColumnType("uuid");
-
-                    b.Property<long?>("OwnerId")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("OwnerType")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("RelativePath")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<long>("SizeBytes")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("StoredFileName")
-                        .IsRequired()
-                        .HasMaxLength(260)
-                        .HasColumnType("character varying(260)");
-
-                    b.Property<DateTimeOffset>("UploadedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("UploadedBy")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OwnerType", "OwnerGuid");
-
-                    b.ToTable("Attachments", "public");
-                });
 
             modelBuilder.Entity("Domain.Entities.AuditLog", b =>
                 {
@@ -195,43 +139,6 @@ namespace Infrastructure.Migrations
                     b.ToTable("AuthenticationSessions", "public");
                 });
 
-            modelBuilder.Entity("Domain.Entities.Auth.FieldPermission", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("DefaultAccess")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("DisplayName")
-                        .IsRequired()
-                        .HasMaxLength(250)
-                        .HasColumnType("character varying(250)");
-
-                    b.Property<string>("EntityName")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("FieldName")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EntityName", "FieldName")
-                        .IsUnique();
-
-                    b.ToTable("FieldPermissions", "public");
-                });
-
             modelBuilder.Entity("Domain.Entities.Auth.Permission", b =>
                 {
                     b.Property<int>("Id")
@@ -300,24 +207,6 @@ namespace Infrastructure.Migrations
                         .HasDatabaseName("RoleNameIndex");
 
                     b.ToTable("AspNetRoles", "public");
-                });
-
-            modelBuilder.Entity("Domain.Entities.Auth.RoleFieldPermission", b =>
-                {
-                    b.Property<string>("RoleId")
-                        .HasColumnType("text");
-
-                    b.Property<int>("FieldPermissionId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Access")
-                        .HasColumnType("integer");
-
-                    b.HasKey("RoleId", "FieldPermissionId");
-
-                    b.HasIndex("FieldPermissionId");
-
-                    b.ToTable("RoleFieldPermissions", "public");
                 });
 
             modelBuilder.Entity("Domain.Entities.Auth.RolePermission", b =>
@@ -418,24 +307,6 @@ namespace Infrastructure.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("AspNetUsers", "public");
-                });
-
-            modelBuilder.Entity("Domain.Entities.Auth.UserFieldPermission", b =>
-                {
-                    b.Property<string>("UserId")
-                        .HasColumnType("text");
-
-                    b.Property<int>("FieldPermissionId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Access")
-                        .HasColumnType("integer");
-
-                    b.HasKey("UserId", "FieldPermissionId");
-
-                    b.HasIndex("FieldPermissionId");
-
-                    b.ToTable("UserFieldPermissions", "public");
                 });
 
             modelBuilder.Entity("Domain.Entities.Auth.UserPermission", b =>
@@ -805,6 +676,12 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ItemName")
+                        .HasDatabaseName("IX_SaleItems_ItemName_Trgm");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("ItemName"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("ItemName"), new[] { "gin_trgm_ops" });
+
                     b.HasIndex("SaleId", "ItemName");
 
                     b.ToTable("SaleItems", "gaming");
@@ -927,25 +804,6 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Domain.Entities.Auth.RoleFieldPermission", b =>
-                {
-                    b.HasOne("Domain.Entities.Auth.FieldPermission", "FieldPermission")
-                        .WithMany()
-                        .HasForeignKey("FieldPermissionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Domain.Entities.Auth.Role", "Role")
-                        .WithMany()
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("FieldPermission");
-
-                    b.Navigation("Role");
-                });
-
             modelBuilder.Entity("Domain.Entities.Auth.RolePermission", b =>
                 {
                     b.HasOne("Domain.Entities.Auth.Permission", "Permission")
@@ -963,25 +821,6 @@ namespace Infrastructure.Migrations
                     b.Navigation("Permission");
 
                     b.Navigation("Role");
-                });
-
-            modelBuilder.Entity("Domain.Entities.Auth.UserFieldPermission", b =>
-                {
-                    b.HasOne("Domain.Entities.Auth.FieldPermission", "FieldPermission")
-                        .WithMany()
-                        .HasForeignKey("FieldPermissionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Domain.Entities.Auth.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("FieldPermission");
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Domain.Entities.Auth.UserPermission", b =>
