@@ -50,7 +50,7 @@ class SessionActiveUiState {
 }
 
 class SessionActiveController
-    extends FamilyNotifier<SessionActiveUiState, String> {
+    extends AutoDisposeFamilyNotifier<SessionActiveUiState, String> {
   @override
   SessionActiveUiState build(String arg) {
     Future.microtask(load);
@@ -158,7 +158,10 @@ class SessionActiveController
   }
 }
 
-final sessionActiveControllerProvider = NotifierProvider.family<
+// `.autoDispose`: a device's session screen must reload on every fresh visit
+// instead of reusing a cached state from a previous visit, which could be
+// stale if the session was started/ended elsewhere since (`DEF-14`).
+final sessionActiveControllerProvider = NotifierProvider.autoDispose.family<
   SessionActiveController,
   SessionActiveUiState,
   String

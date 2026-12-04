@@ -25,6 +25,12 @@ class AppRouterPages {
   final GoRouterWidgetBuilder? permissionDenied;
 }
 
+/// Shared `RouteObserver` so a screen can reload (`RouteAware.didPopNext`)
+/// when it is revealed again after a route pushed on top of it is popped —
+/// a push/pop never disposes the screen underneath, so a plain provider
+/// rebuild never happens on its own (`DEF-19`).
+final appRouteObserver = RouteObserver<ModalRoute<void>>();
+
 /// Builds GoRouter. Call from a Riverpod `Provider` in the host app.
 GoRouter createAppRouter({
   required Ref ref,
@@ -38,6 +44,7 @@ GoRouter createAppRouter({
   return GoRouter(
     initialLocation: initialLocation,
     refreshListenable: refreshListenable,
+    observers: [appRouteObserver],
     redirect: (context, state) {
       final path = state.matchedLocation;
       final session = ref.read(authSessionProvider);

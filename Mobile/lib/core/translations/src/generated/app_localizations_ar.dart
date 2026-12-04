@@ -15,6 +15,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'تطبيق التدريب الميداني';
 
   @override
+  String get loginBrandTitle => 'مركز الألعاب';
+
+  @override
   String get loginTitle => 'تسجيل الدخول';
 
   @override

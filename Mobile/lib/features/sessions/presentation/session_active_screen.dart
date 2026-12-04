@@ -163,7 +163,10 @@ class _SessionActiveScreenState extends ConsumerState<SessionActiveScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'أدخل تكلفة اللعب النهائية (USD) — إدخال يدوي (`BR-006`).',
+                // Manual, never formula-driven, pricing (`BR-006`) — the
+                // rule ID itself must never appear in user-facing copy
+                // (`DEF-18`).
+                'أدخل تكلفة اللعب النهائية (USD) — إدخال يدوي.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

@@ -12,6 +12,7 @@ class SalesHistoryUiState {
     DateTime? fromUtc,
     DateTime? toUtc,
     this.errorMessage,
+    this.isCustomRange = false,
   })  : fromUtc = fromUtc ?? DateTime.now().toUtc().subtract(const Duration(days: 30)),
         toUtc = toUtc ?? DateTime.now().toUtc();
 
@@ -22,6 +23,12 @@ class SalesHistoryUiState {
   final DateTime fromUtc;
   final DateTime toUtc;
   final String? errorMessage;
+
+  /// Whether the user picked an explicit period via [_pickRange]/
+  /// `setCustomRange`. While `false`, [SalesHistoryController.load] keeps
+  /// the window anchored to "now" on every refresh instead of reusing the
+  /// window captured the first time the screen opened (`DEF-13`).
+  final bool isCustomRange;
 
   List<SaleDto> get filtered {
     final q = search.trim().toLowerCase();
@@ -44,6 +51,7 @@ class SalesHistoryUiState {
     DateTime? toUtc,
     String? errorMessage,
     bool clearError = false,
+    bool? isCustomRange,
   }) =>
       SalesHistoryUiState(
         isLoading: isLoading ?? this.isLoading,
@@ -53,6 +61,7 @@ class SalesHistoryUiState {
         fromUtc: fromUtc ?? this.fromUtc,
         toUtc: toUtc ?? this.toUtc,
         errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+        isCustomRange: isCustomRange ?? this.isCustomRange,
       );
 }
 
@@ -64,10 +73,20 @@ class SalesHistoryController extends Notifier<SalesHistoryUiState> {
   }
 
   Future<void> load({bool refresh = false}) async {
+    // While the user has not picked an explicit period, keep the window
+    // anchored to "now" on every load/refresh so a record created after the
+    // screen was first opened is not silently excluded forever (`DEF-13`).
+    final to = state.isCustomRange ? state.toUtc : DateTime.now().toUtc();
+    final from = state.isCustomRange
+        ? state.fromUtc
+        : to.subtract(const Duration(days: 30));
+
     state = state.copyWith(
       isLoading: !refresh && state.sales.isEmpty,
       isRefreshing: refresh,
       clearError: true,
+      fromUtc: from,
+      toUtc: to,
     );
 
     final result = await ref.read(saleUseCasesProvider).list(
@@ -99,6 +118,7 @@ class SalesHistoryController extends Notifier<SalesHistoryUiState> {
     state = state.copyWith(
       fromUtc: to.subtract(const Duration(days: 30)),
       toUtc: to,
+      isCustomRange: false,
     );
     await load(refresh: true);
   }
@@ -117,7 +137,7 @@ class SalesHistoryController extends Notifier<SalesHistoryUiState> {
       59,
       59,
     );
-    state = state.copyWith(fromUtc: from, toUtc: to);
+    state = state.copyWith(fromUtc: from, toUtc: to, isCustomRange: true);
     await load(refresh: true);
   }
 }

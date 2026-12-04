@@ -55,7 +55,8 @@ class DeviceDetailUiState {
   }
 }
 
-class DeviceDetailController extends FamilyNotifier<DeviceDetailUiState, String> {
+class DeviceDetailController
+    extends AutoDisposeFamilyNotifier<DeviceDetailUiState, String> {
   @override
   DeviceDetailUiState build(String arg) {
     Future.microtask(load);
@@ -164,7 +165,10 @@ class DeviceDetailController extends FamilyNotifier<DeviceDetailUiState, String>
   }
 }
 
-final deviceDetailControllerProvider = NotifierProvider.family<
+// `.autoDispose`: a device's detail screen must reload on every fresh
+// visit instead of reusing a cached state from a previous visit, which
+// could be stale if a session started/ended elsewhere since (`DEF-15`).
+final deviceDetailControllerProvider = NotifierProvider.autoDispose.family<
   DeviceDetailController,
   DeviceDetailUiState,
   String

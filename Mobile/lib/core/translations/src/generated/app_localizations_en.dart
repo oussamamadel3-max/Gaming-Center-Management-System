@@ -15,6 +15,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Field Training App';
 
   @override
+  String get loginBrandTitle => 'Gaming Center';
+
+  @override
   String get loginTitle => 'Sign In';
 
   @override

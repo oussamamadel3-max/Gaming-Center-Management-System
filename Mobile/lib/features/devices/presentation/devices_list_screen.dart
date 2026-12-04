@@ -88,9 +88,14 @@ class DevicesListScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+                // `Wrap` (not a horizontally-scrolling `Row`): on a narrow
+                // phone width the chips reflow onto a second line instead of
+                // being cut off at the screen edge (`DEF-17`).
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
                       FilterChip(
                         label: const Text('الكل'),
@@ -99,27 +104,20 @@ class DevicesListScreen extends ConsumerWidget {
                             state.typeFilter == null,
                         onSelected: (_) => controller.clearFilters(),
                       ),
-                      const SizedBox(width: 8),
                       ...DeviceStatus.values.map(
-                        (s) => Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 8),
-                          child: FilterChip(
-                            label: Text(s.labelAr),
-                            selected: state.statusFilter == s,
-                            onSelected: (selected) => controller
-                                .setStatusFilter(selected ? s : null),
-                          ),
+                        (s) => FilterChip(
+                          label: Text(s.labelAr),
+                          selected: state.statusFilter == s,
+                          onSelected: (selected) =>
+                              controller.setStatusFilter(selected ? s : null),
                         ),
                       ),
                       ...DeviceType.values.map(
-                        (t) => Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 8),
-                          child: FilterChip(
-                            label: Text(t.labelAr),
-                            selected: state.typeFilter == t,
-                            onSelected: (selected) =>
-                                controller.setTypeFilter(selected ? t : null),
-                          ),
+                        (t) => FilterChip(
+                          label: Text(t.labelAr),
+                          selected: state.typeFilter == t,
+                          onSelected: (selected) =>
+                              controller.setTypeFilter(selected ? t : null),
                         ),
                       ),
                     ],

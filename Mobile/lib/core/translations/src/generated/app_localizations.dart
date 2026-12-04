@@ -110,6 +110,12 @@ abstract class AppLocalizations {
   /// **'Field Training App'**
   String get appTitle;
 
+  /// No description provided for @loginBrandTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming Center'**
+  String get loginBrandTitle;
+
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:

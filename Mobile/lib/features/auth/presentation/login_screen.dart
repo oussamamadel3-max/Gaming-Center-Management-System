@@ -68,7 +68,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'مركز الألعاب',
+                        // Localized brand title (`DEF-22`) — must follow the
+                        // active locale like every other string on this
+                        // screen, not stay hardcoded Arabic.
+                        l10n.loginBrandTitle,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.bold,

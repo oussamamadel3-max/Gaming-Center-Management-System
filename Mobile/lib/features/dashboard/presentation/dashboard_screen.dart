@@ -4,23 +4,52 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../config/gaming_routes.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/widgets/my_empty_state.dart';
 import '../../auth/application/auth_providers.dart';
 import '../application/dashboard_providers.dart';
 import 'dashboard_controller.dart';
 
 /// Dashboard home (`FR-026`, SRS §10.1.2 "لوحة التحكم").
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   static Widget builder(BuildContext context, GoRouterState state) =>
       const DashboardScreen();
 
+  @override
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends ConsumerState<DashboardScreen>
+    with RouteAware {
   static final _usd = NumberFormat.currency(
     locale: 'en_US',
     symbol: '\$',
     decimalDigits: 2,
   );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) appRouteObserver.subscribe(this, route);
+  }
+
+  @override
+  void dispose() {
+    appRouteObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  /// Called when a route pushed on top of the Dashboard (e.g. Devices,
+  /// Sales) is popped and the Dashboard is visible again — reloads so a
+  /// financial operation completed on that other screen (session end, sale,
+  /// purchase, expense) is reflected without a manual refresh (`DEF-19`).
+  @override
+  void didPopNext() {
+    ref.read(dashboardControllerProvider.notifier).load(refresh: true);
+  }
 
   String _money(double v) => _usd.format(v);
 
@@ -67,7 +96,7 @@ class DashboardScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final state = ref.watch(dashboardControllerProvider);
     final controller = ref.read(dashboardControllerProvider.notifier);
     final theme = Theme.of(context);

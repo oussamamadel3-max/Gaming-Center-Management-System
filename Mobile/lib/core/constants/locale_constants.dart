@@ -6,4 +6,6 @@ const List<Locale> kSupportedLocales = [
   Locale('ar'),
 ];
 
-const Locale kDefaultLocale = Locale('en');
+// Arabic-market product (DEF-16): a fresh install with no saved locale
+// preference must default to Arabic/RTL, not English/LTR.
+const Locale kDefaultLocale = Locale('ar');

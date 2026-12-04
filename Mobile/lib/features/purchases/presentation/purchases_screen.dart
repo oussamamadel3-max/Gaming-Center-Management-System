@@ -48,17 +48,25 @@ class PurchasesController extends Notifier<PurchasesUiState> {
         .list(fromUtc: from, toUtc: to);
     switch (result) {
       case Success(:final data):
-        state = PurchasesUiState(items: data, search: state.search);
+        state = PurchasesUiState(
+          isLoading: false,
+          items: data,
+          search: state.search,
+        );
       case Failure_(:final failure):
         state = PurchasesUiState(
+          isLoading: false,
           search: state.search,
           errorMessage: failure.message,
         );
     }
   }
 
-  void setSearch(String v) =>
-      state = PurchasesUiState(items: state.items, search: v);
+  void setSearch(String v) => state = PurchasesUiState(
+    isLoading: false,
+    items: state.items,
+    search: v,
+  );
 
   Future<bool> create({
     required String name,
@@ -68,6 +76,7 @@ class PurchasesController extends Notifier<PurchasesUiState> {
   }) async {
     if (name.trim().isEmpty) {
       state = PurchasesUiState(
+        isLoading: false,
         items: state.items,
         search: state.search,
         formError: 'اسم المادة إلزامي',
@@ -76,6 +85,7 @@ class PurchasesController extends Notifier<PurchasesUiState> {
     }
     if (amount <= 0) {
       state = PurchasesUiState(
+        isLoading: false,
         items: state.items,
         search: state.search,
         formError: 'المبلغ يجب أن يكون أكبر من صفر',
@@ -100,6 +110,7 @@ class PurchasesController extends Notifier<PurchasesUiState> {
                   failure.message)
             : failure.message;
         state = PurchasesUiState(
+          isLoading: false,
           items: state.items,
           search: state.search,
           formError: msg,

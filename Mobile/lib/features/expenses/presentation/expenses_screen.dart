@@ -50,11 +50,13 @@ class ExpensesController extends Notifier<ExpensesUiState> {
     switch (result) {
       case Success(:final data):
         state = ExpensesUiState(
+          isLoading: false,
           items: data,
           categoryFilter: state.categoryFilter,
         );
       case Failure_(:final failure):
         state = ExpensesUiState(
+          isLoading: false,
           categoryFilter: state.categoryFilter,
           errorMessage: failure.message,
         );
@@ -62,7 +64,7 @@ class ExpensesController extends Notifier<ExpensesUiState> {
   }
 
   void setCategory(ExpenseCategory? c) {
-    state = ExpensesUiState(items: state.items, categoryFilter: c);
+    state = ExpensesUiState(isLoading: false, items: state.items, categoryFilter: c);
     load();
   }
 
@@ -73,6 +75,7 @@ class ExpensesController extends Notifier<ExpensesUiState> {
   }) async {
     if (amount <= 0) {
       state = ExpensesUiState(
+        isLoading: false,
         items: state.items,
         categoryFilter: state.categoryFilter,
         formError: 'المبلغ يجب أن يكون أكبر من صفر',
@@ -96,6 +99,7 @@ class ExpensesController extends Notifier<ExpensesUiState> {
                   failure.message)
             : failure.message;
         state = ExpensesUiState(
+          isLoading: false,
           items: state.items,
           categoryFilter: state.categoryFilter,
           formError: msg,
