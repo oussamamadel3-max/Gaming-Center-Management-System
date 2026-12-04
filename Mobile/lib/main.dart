@@ -18,13 +18,19 @@ import 'features/dashboard/presentation/dashboard_screen.dart';
 /// Backend base URL (dev). Prefer the HTTP launch profile
 /// (`http://localhost:5012`) so desktop/web clients avoid the ASP.NET
 /// development HTTPS certificate trust prompt. HTTPS remains available at
-/// `https://localhost:7157`. An Android emulator must reach the host via
-/// `10.0.2.2` instead of `localhost`; a physical device needs the host LAN
-/// IP or a deployed URL.
+/// `https://localhost:7157`.
+///
+/// Override at launch with `--dart-define=API_BASE_URL=http://HOST:5012`:
+/// - Android emulator: `http://10.0.2.2:5012`
+/// - Physical Android device on the same LAN: host machine IPv4, e.g.
+///   `http://192.168.1.100:5012` (Backend must bind `0.0.0.0:5012`)
 ///
 /// Feature screens live under `lib/features/*/presentation/` (see
 /// `lib/features/README.md`); this file only wires `app_core` + host config.
-const _devBaseUrl = 'http://localhost:5012';
+const _devBaseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: 'http://localhost:5012',
+);
 
 final _goRouterProvider = Provider<GoRouter>((ref) {
   return createAppRouter(

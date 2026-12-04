@@ -144,6 +144,69 @@ public class GamingSessionServiceTests
         uow.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    /// <summary>
+    /// <c>DEF-10</c> guard: when the repository returns a session whose <c>Device</c> navigation
+    /// is already populated (mirroring <c>.Include(s =&gt; s.Device)</c>), <c>EndAsync</c> must
+    /// clear that navigation before <c>Update(session)</c> so EF Core does not try to attach a
+    /// second <c>Device</c> instance with the same key alongside the independently-loaded device.
+    /// </summary>
+    [Fact]
+    public async Task EndAsync_WhenSessionIncludesDeviceNavigation_ClearsDeviceBeforeUpdate_Def10()
+    {
+        var centerId = Guid.NewGuid();
+        var deviceId = Guid.NewGuid();
+        var sessionId = Guid.NewGuid();
+        var includedDevice = new Device
+        {
+            Id = deviceId,
+            CenterId = centerId,
+            Name = "Included-Nav",
+            DeviceType = DeviceType.PlayStation,
+            Status = DeviceStatus.Busy
+        };
+        var session = new GamingSession
+        {
+            Id = sessionId,
+            CenterId = centerId,
+            DeviceId = deviceId,
+            StartTimeUtc = DateTimeOffset.UtcNow.AddMinutes(-30),
+            Status = SessionStatus.Active,
+            Device = includedDevice
+        };
+        var trackedDevice = new Device
+        {
+            Id = deviceId,
+            CenterId = centerId,
+            Name = "Tracked",
+            DeviceType = DeviceType.PlayStation,
+            Status = DeviceStatus.Busy
+        };
+
+        GamingSession? updatedSession = null;
+        var sessions = new Mock<IGamingSessionRepository>();
+        sessions.Setup(r => r.GetByIdForCenterAsync(sessionId, centerId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(session);
+        sessions.Setup(r => r.Update(It.IsAny<GamingSession>()))
+            .Callback<GamingSession>(s => updatedSession = s);
+
+        var devices = new Mock<IDeviceRepository>();
+        devices.Setup(r => r.GetByIdForCenterAsync(deviceId, centerId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(trackedDevice);
+
+        var uow = new Mock<IUnitOfWork>();
+        uow.SetupGet(u => u.GamingSessions).Returns(sessions.Object);
+        uow.SetupGet(u => u.Devices).Returns(devices.Object);
+
+        var svc = new GamingSessionService(uow.Object, CreateGate(centerId));
+        await svc.EndAsync(sessionId, new EndSessionRequest { ManualPlayCost = 3m });
+
+        Assert.NotNull(updatedSession);
+        Assert.Null(updatedSession!.Device);
+        Assert.Equal(DeviceStatus.Available, trackedDevice.Status);
+        sessions.Verify(r => r.Update(It.IsAny<GamingSession>()), Times.Once);
+        devices.Verify(r => r.Update(trackedDevice), Times.Once);
+    }
+
     [Fact]
     public async Task EndAsync_NegativeCost_ThrowsBadRequestException()
     {
