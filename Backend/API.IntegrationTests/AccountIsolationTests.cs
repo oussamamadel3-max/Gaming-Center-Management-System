@@ -118,8 +118,11 @@ public class AccountIsolationTests
         var before = await ReadDb(db => db.Centers.AsNoTracking().SingleAsync(c => c.Id == customer.CenterId));
 
         providerClient.UseBearer(providerToken);
-        var disable = await providerClient.PostAsync($"/api/Accounts/{customer.UserId}/disable", null);
+        var disableRequest = new HttpRequestMessage(HttpMethod.Post, $"/api/Accounts/{customer.UserId}/disable");
+        disableRequest.Headers.TryAddWithoutValidation("If-Match", before.UpdatedAt?.ToString("o") ?? "null");
+        var disable = await providerClient.SendAsync(disableRequest);
         Assert.Equal(HttpStatusCode.OK, disable.StatusCode);
+        var disabled = await disable.Content.ReadFromJsonAsync<ApiEnvelope<AccountDetailShape>>(TestApiHelpers.JsonOptions);
 
         var login = await customerClient.PostAsJsonAsync("/api/Auth/login", new { userName = customer.UserName, password = customer.Password });
         Assert.Equal(HttpStatusCode.Unauthorized, login.StatusCode);
@@ -137,7 +140,9 @@ public class AccountIsolationTests
         Assert.Equal(before.SubscriptionStartUtc, center.SubscriptionStartUtc);
         Assert.Equal(before.SubscriptionEndUtc, center.SubscriptionEndUtc);
 
-        var enable = await providerClient.PostAsync($"/api/Accounts/{customer.UserId}/enable", null);
+        var enableRequest = new HttpRequestMessage(HttpMethod.Post, $"/api/Accounts/{customer.UserId}/enable");
+        enableRequest.Headers.TryAddWithoutValidation("If-Match", disabled!.Data!.UpdatedAt?.ToString("o") ?? "null");
+        var enable = await providerClient.SendAsync(enableRequest);
         Assert.Equal(HttpStatusCode.OK, enable.StatusCode);
         var afterEnable = await ReadDb(db => db.Centers.AsNoTracking().SingleAsync(c => c.Id == customer.CenterId));
         Assert.True(afterEnable.IsActive);
@@ -193,12 +198,17 @@ public class AccountIsolationTests
         using var expiredClient = CreateClient();
         var expired = await TestApiHelpers.CreateCustomerAsync(expiredClient, providerToken, openSubscription: false);
         providerClient.UseBearer(providerToken);
-        var setExpired = await providerClient.PutAsJsonAsync($"/api/Accounts/{expired.UserId}/subscription", new
+        var setExpired = new HttpRequestMessage(HttpMethod.Put, $"/api/Accounts/{expired.UserId}/subscription")
         {
-            subscriptionStartUtc = DateTimeOffset.UtcNow.AddDays(-3),
-            subscriptionEndUtc = DateTimeOffset.UtcNow.AddDays(-1)
-        });
-        setExpired.EnsureSuccessStatusCode();
+            Content = JsonContent.Create(new
+            {
+                subscriptionStartUtc = DateTimeOffset.UtcNow.AddDays(-3),
+                subscriptionEndUtc = DateTimeOffset.UtcNow.AddDays(-1)
+            })
+        };
+        setExpired.Headers.TryAddWithoutValidation("If-Match", "null");
+        var setExpiredResponse = await providerClient.SendAsync(setExpired);
+        setExpiredResponse.EnsureSuccessStatusCode();
         expiredClient.UseBearer(expired.AccessToken);
 
         var expiredMe = await expiredClient.GetAsync("/api/Auth/me");

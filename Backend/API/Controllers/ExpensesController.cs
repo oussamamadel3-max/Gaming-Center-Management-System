@@ -1,8 +1,10 @@
 using API.Attributes;
 using API.Infrastructure;
+using API.Live;
 using Application.Common.Permissions;
 using Application.Dtos.Expenses;
 using Application.Interfaces.Services;
+using Application.Services.Idempotency;
 using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,18 +17,35 @@ namespace API.Controllers;
 public class ExpensesController : ControllerBase
 {
     private readonly IExpenseService _expenses;
+    private readonly IIdempotentCreate _idempotent;
+    private readonly LiveRequestContext _live;
 
-    public ExpensesController(IExpenseService expenses)
+    public ExpensesController(IExpenseService expenses, IIdempotentCreate idempotent, LiveRequestContext live)
     {
         _expenses = expenses;
+        _idempotent = idempotent;
+        _live = live;
     }
 
     [HttpPost]
     [AuthorizePermission(SystemPermissions.Expenses.Create)]
     public async Task<IResult> Create([FromBody] CreateExpenseRequest request, CancellationToken cancellationToken)
     {
-        var data = await _expenses.CreateAsync(request, cancellationToken);
-        return ApiResponse.Success("تم إنشاء المصروف.", data, StatusCodes.Status201Created);
+        var outcome = await _idempotent.ExecuteForCenterAsync(
+            _live.IdempotencyKey,
+            request,
+            "expense",
+            async () =>
+            {
+                var data = await _expenses.CreateAsync(request, cancellationToken);
+                return (data.Id.ToString(), data);
+            },
+            cancellationToken);
+
+        if (!outcome.IsReplay)
+            await _live.PublishStoreAsync("expenses", cancellationToken);
+
+        return ApiResponse.Success("تم إنشاء المصروف.", outcome.Value, StatusCodes.Status201Created);
     }
 
     [HttpGet]

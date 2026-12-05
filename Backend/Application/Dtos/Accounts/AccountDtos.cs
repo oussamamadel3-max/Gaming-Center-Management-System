@@ -13,6 +13,9 @@ public sealed class CustomerAccountRecord
     public Guid CenterId { get; init; }
     public DateTimeOffset? SubscriptionStartUtc { get; init; }
     public DateTimeOffset? SubscriptionEndUtc { get; init; }
+
+    /// <summary>Center row version. Null until the first administrative update.</summary>
+    public DateTimeOffset? UpdatedAt { get; init; }
 }
 
 public sealed class CreateAccountRequest
@@ -45,4 +48,7 @@ public sealed class AccountDetailDto
     public DateTimeOffset? SubscriptionStartUtc { get; set; }
     public DateTimeOffset? SubscriptionEndUtc { get; set; }
     public bool IsActive { get; set; }
+
+    /// <summary>Value the client must send back in <c>If-Match</c>. Null when the center has not been updated.</summary>
+    public DateTimeOffset? UpdatedAt { get; set; }
 }

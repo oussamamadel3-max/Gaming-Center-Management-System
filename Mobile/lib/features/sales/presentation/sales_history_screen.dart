@@ -8,6 +8,7 @@ import '../../../config/gaming_routes.dart';
 import '../../../core/widgets/my_empty_state.dart';
 import '../../../shared/design/gaming_design.dart';
 import '../application/sale_providers.dart';
+import '../../../core/sync/data_revision.dart';
 import 'sales_history_controller.dart';
 
 /// Sales history (`FR-016`) with date filter (default last 30 days).
@@ -40,6 +41,10 @@ class SalesHistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(salesHistoryControllerProvider);
     final controller = ref.read(salesHistoryControllerProvider.notifier);
+    listenForDataRevision(
+      ref,
+      () => ref.read(salesHistoryControllerProvider.notifier).load(refresh: true),
+    );
     final fmt = DateFormat('yyyy-MM-dd HH:mm', 'en');
     final dateFmt = DateFormat('yyyy-MM-dd', 'en');
 

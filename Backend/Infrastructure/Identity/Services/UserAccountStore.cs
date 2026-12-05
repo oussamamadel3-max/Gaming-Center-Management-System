@@ -1,3 +1,4 @@
+using Application.Common.Security;
 using Application.Dtos.Accounts;
 using Application.Interfaces.Services;
 using Domain.Entities.Auth;
@@ -212,29 +213,37 @@ public class UserAccountStore : IUserAccountStore
     }
 
     /// <inheritdoc />
-    public async Task<bool> SetCustomerActiveAsync(
+    public async Task<CenterWriteOutcome> SetCustomerActiveAsync(
         string userId,
         Guid centerId,
         bool isActive,
         bool revokeSessions,
+        DateTimeOffset? expectedUpdatedAt,
         CancellationToken cancellationToken = default)
     {
         await using var tx = await _db.Database.BeginTransactionAsync(cancellationToken);
+
+        var centerRows = await _db.Centers
+            .Where(c => c.Id == centerId && c.UpdatedAt == expectedUpdatedAt)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(c => c.IsActive, isActive)
+                .SetProperty(c => c.UpdatedAt, DateTimeOffset.UtcNow), cancellationToken);
+
+        if (centerRows != 1)
+        {
+            await tx.RollbackAsync(cancellationToken);
+            var exists = await _db.Centers.AsNoTracking().AnyAsync(c => c.Id == centerId, cancellationToken);
+            return exists ? CenterWriteOutcome.Conflict : CenterWriteOutcome.Missing;
+        }
 
         var userRows = await _db.Users
             .Where(u => u.Id == userId && u.CenterId == centerId)
             .ExecuteUpdateAsync(setters => setters.SetProperty(u => u.IsActive, isActive), cancellationToken);
 
-        var centerRows = await _db.Centers
-            .Where(c => c.Id == centerId)
-            .ExecuteUpdateAsync(setters => setters
-                .SetProperty(c => c.IsActive, isActive)
-                .SetProperty(c => c.UpdatedAt, DateTimeOffset.UtcNow), cancellationToken);
-
-        if (userRows != 1 || centerRows != 1)
+        if (userRows != 1)
         {
             await tx.RollbackAsync(cancellationToken);
-            return false;
+            return CenterWriteOutcome.Missing;
         }
 
         if (revokeSessions)
@@ -252,7 +261,7 @@ public class UserAccountStore : IUserAccountStore
         }
 
         await tx.CommitAsync(cancellationToken);
-        return true;
+        return CenterWriteOutcome.Updated;
     }
 
     /// <inheritdoc />
@@ -284,6 +293,7 @@ public class UserAccountStore : IUserAccountStore
                IsActive = user.IsActive && center.IsActive,
                CenterId = center.Id,
                SubscriptionStartUtc = center.SubscriptionStartUtc,
-               SubscriptionEndUtc = center.SubscriptionEndUtc
+               SubscriptionEndUtc = center.SubscriptionEndUtc,
+               UpdatedAt = center.UpdatedAt
            };
 }

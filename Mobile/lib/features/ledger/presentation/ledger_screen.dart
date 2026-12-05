@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/errors/result/result.dart';
+import '../../../core/sync/data_revision.dart';
 import '../../../core/widgets/my_empty_state.dart';
 import '../../../shared/gaming_formatters.dart';
 import '../application/ledger_providers.dart';
@@ -129,6 +130,7 @@ class LedgerScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(ledgerControllerProvider);
     final controller = ref.read(ledgerControllerProvider.notifier);
+    listenForDataRevision(ref, () => controller.load());
     final data = state.data;
     final fmt = DateFormat('yyyy-MM-dd HH:mm', 'en');
 

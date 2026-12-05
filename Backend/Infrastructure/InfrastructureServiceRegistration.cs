@@ -58,6 +58,7 @@ public static class InfrastructureServiceRegistration
 
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IUserAccountStore, UserAccountStore>();
+        services.AddScoped<IIdempotencyStore, IdempotencyStore>();
         services.AddScoped<CurrentUserService>();
         services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUserService>());
         services.AddScoped<ICurrentUserService>(sp => sp.GetRequiredService<CurrentUserService>());

@@ -1,5 +1,6 @@
 using API.Attributes;
 using API.Infrastructure;
+using API.Live;
 using Application.Common.Permissions;
 using Application.Dtos.Sessions;
 using Application.Interfaces.Services;
@@ -14,10 +15,12 @@ namespace API.Controllers;
 public class SessionsController : ControllerBase
 {
     private readonly IGamingSessionService _sessions;
+    private readonly LiveRequestContext _live;
 
-    public SessionsController(IGamingSessionService sessions)
+    public SessionsController(IGamingSessionService sessions, LiveRequestContext live)
     {
         _sessions = sessions;
+        _live = live;
     }
 
     /// <summary>
@@ -36,6 +39,7 @@ public class SessionsController : ControllerBase
     public async Task<IResult> Start(Guid deviceId, CancellationToken cancellationToken)
     {
         var data = await _sessions.StartAsync(deviceId, cancellationToken);
+        await _live.PublishStoreAsync("sessions", cancellationToken);
         return ApiResponse.Success("تم بدء الجلسة.", data, StatusCodes.Status201Created);
     }
 
@@ -44,6 +48,7 @@ public class SessionsController : ControllerBase
     public async Task<IResult> End(Guid sessionId, [FromBody] EndSessionRequest request, CancellationToken cancellationToken)
     {
         var data = await _sessions.EndAsync(sessionId, request, cancellationToken);
+        await _live.PublishStoreAsync("sessions", cancellationToken);
         return ApiResponse.Success("تم إنهاء الجلسة.", data);
     }
 

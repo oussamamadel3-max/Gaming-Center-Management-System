@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../config/gaming_routes.dart';
 import '../../../core/errors/result/result.dart';
 import '../../../core/network/network_providers.dart';
+import '../../../core/sync/data_revision.dart';
 import '../../../shared/design/gaming_design.dart';
 import '../../auth/application/auth_providers.dart';
 import '../data/accounts_api.dart';
@@ -88,6 +89,7 @@ class _AccountsListScreenState extends ConsumerState<AccountsListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    listenForDataRevision(ref, _load);
     return Scaffold(
       backgroundColor: GcColors.bg,
       bottomNavigationBar: const OwnerBar(),
@@ -181,6 +183,7 @@ class _AccountCreateScreenState extends ConsumerState<AccountCreateScreen> {
     );
     if (!mounted) return;
     if (result is Success<AccountDetail>) {
+      ref.read(dataRevisionProvider.notifier).bump();
       context.pop(true);
       return;
     }
@@ -279,9 +282,14 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
       ),
     );
     if (ok != true || !mounted) return;
-    final result = await ref.read(accountsApiProvider).setActive(widget.userId, active: enable);
+    final result = await ref.read(accountsApiProvider).setActive(
+      widget.userId,
+      active: enable,
+      ifMatch: _detail?.ifMatch ?? 'null',
+    );
     if (!mounted) return;
     if (result is Success<AccountDetail>) {
+      ref.read(dataRevisionProvider.notifier).bump();
       setState(() => _detail = result.data);
     } else {
       setState(() => _error = (result as Failure_<AccountDetail>).failure.message);
@@ -359,6 +367,7 @@ class SubscriptionRenewScreen extends ConsumerStatefulWidget {
 class _SubscriptionRenewScreenState extends ConsumerState<SubscriptionRenewScreen> {
   DateTime? _start;
   DateTime? _end;
+  String _ifMatch = 'null';
   String? _error;
   bool _busy = false;
 
@@ -386,6 +395,11 @@ class _SubscriptionRenewScreenState extends ConsumerState<SubscriptionRenewScree
       setState(() => _error = 'تاريخ النهاية يجب أن يكون بعد البداية.');
       return;
     }
+    final current = await ref.read(accountsApiProvider).getById(widget.userId);
+    if (!mounted) return;
+    if (current is Success<AccountDetail>) {
+      _ifMatch = current.data.ifMatch;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -394,9 +408,11 @@ class _SubscriptionRenewScreenState extends ConsumerState<SubscriptionRenewScree
       userId: widget.userId,
       startUtc: startUtc,
       endUtc: endUtc,
+      ifMatch: _ifMatch,
     );
     if (!mounted) return;
     if (result is Success<AccountDetail>) {
+      ref.read(dataRevisionProvider.notifier).bump();
       context.pop(true);
       return;
     }

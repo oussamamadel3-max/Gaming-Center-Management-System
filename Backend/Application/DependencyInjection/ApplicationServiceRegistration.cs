@@ -1,8 +1,9 @@
 using Application.Common.Security;
 using Application.Interfaces.Services;
 using Application.Mappings;
-using Application.Services.Auth;
+using Application.Services.Idempotency;
 using Application.Services.Accounts;
+using Application.Services.Auth;
 using Application.Services.Dashboard;
 using Application.Services.Devices;
 using Application.Services.Expenses;
@@ -37,6 +38,8 @@ public static class ApplicationServiceRegistration
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IIdempotentCreate, IdempotentCreate>();
+        services.AddSingleton<ILiveEventPublisher, NullLiveEventPublisher>();
 
         return services;
     }

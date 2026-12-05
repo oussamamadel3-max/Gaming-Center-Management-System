@@ -1,6 +1,7 @@
 import '../../../config/gaming_center_endpoints.dart';
 import '../../../core/errors/result/result.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/idempotency_key.dart';
 
 class AccountListItem {
   const AccountListItem({
@@ -34,6 +35,7 @@ class AccountDetail {
     required this.isActive,
     this.subscriptionStartUtc,
     this.subscriptionEndUtc,
+    this.ifMatch = 'null',
   });
 
   final String userId;
@@ -44,6 +46,9 @@ class AccountDetail {
   final DateTime? subscriptionEndUtc;
   final bool isActive;
 
+  /// Exact `If-Match` value. `null` means the center has never been updated.
+  final String ifMatch;
+
   factory AccountDetail.fromJson(Map<String, dynamic> json) {
     return AccountDetail(
       userId: (json['userId'] as String?) ?? '',
@@ -53,6 +58,7 @@ class AccountDetail {
       subscriptionStartUtc: _date(json['subscriptionStartUtc']),
       subscriptionEndUtc: _date(json['subscriptionEndUtc']),
       isActive: (json['isActive'] as bool?) ?? false,
+      ifMatch: json['updatedAt'] == null ? 'null' : json['updatedAt'].toString(),
     );
   }
 }
@@ -98,16 +104,22 @@ class AccountsRemoteDataSource extends ApiClient {
         'password': password,
         'email': email,
       },
+      headers: idempotencyHeaders(),
       parser: (json) =>
           AccountDetail.fromJson((json as Map).cast<String, dynamic>()),
     );
   }
 
-  Future<Result<AccountDetail>> setActive(String userId, {required bool active}) {
+  Future<Result<AccountDetail>> setActive(
+    String userId, {
+    required bool active,
+    required String ifMatch,
+  }) {
     return post<AccountDetail>(
       active
           ? GamingCenterEndpoints.accountEnable(userId)
           : GamingCenterEndpoints.accountDisable(userId),
+      headers: {'If-Match': ifMatch},
       parser: (json) =>
           AccountDetail.fromJson((json as Map).cast<String, dynamic>()),
     );
@@ -117,9 +129,11 @@ class AccountsRemoteDataSource extends ApiClient {
     required String userId,
     required DateTime startUtc,
     required DateTime endUtc,
+    required String ifMatch,
   }) {
     return put<AccountDetail>(
       GamingCenterEndpoints.accountSubscription(userId),
+      headers: {'If-Match': ifMatch},
       data: {
         'subscriptionStartUtc': startUtc.toUtc().toIso8601String(),
         'subscriptionEndUtc': endUtc.toUtc().toIso8601String(),

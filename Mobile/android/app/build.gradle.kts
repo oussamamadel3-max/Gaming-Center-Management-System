@@ -30,6 +30,32 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            resValue("string", "app_name", "Gaming Center Dev")
+            resValue("string", "api_base_url", "http://localhost:5012")
+            manifestPlaceholders["appIcon"] = "@drawable/ic_launcher_flavored"
+        }
+        create("stage") {
+            dimension = "env"
+            applicationIdSuffix = ".stage"
+            versionNameSuffix = "-stage"
+            resValue("string", "app_name", "Gaming Center Stage")
+            resValue("string", "api_base_url", "https://stage.gaming-center.invalid")
+            manifestPlaceholders["appIcon"] = "@drawable/ic_launcher_flavored"
+        }
+        create("prod") {
+            dimension = "env"
+            resValue("string", "app_name", "Gaming Center")
+            resValue("string", "api_base_url", "https://prod.gaming-center.invalid")
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

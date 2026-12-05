@@ -1,12 +1,20 @@
 using System.Threading.RateLimiting;
 using API.Extensions;
+using API.Live;
 using API.Middleware;
+using Application.Common.Security;
 using Application.DependencyInjection;
+using Application.Interfaces.Services;
 using FluentValidation.AspNetCore;
 using Infrastructure;
 using Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+
+EnvironmentBoundary.EnsureRemoteEnvironmentIsolated(
+    builder.Environment.EnvironmentName,
+    builder.Configuration.GetConnectionString("DefaultConnection"),
+    builder.Configuration["Jwt:SigningKey"]);
 
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
@@ -47,6 +55,9 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddHealthChecks();
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<ILiveEventPublisher, SignalRLiveEventPublisher>();
+builder.Services.AddScoped<LiveRequestContext>();
 
 var app = builder.Build();
 
@@ -66,6 +77,7 @@ app.UseAuthorization();
 app.UseMiddleware<CurrentUserMiddleware>();
 
 app.MapControllers();
+app.MapHub<LiveHub>("/hubs/live");
 app.MapHealthChecks("/health").DisableRateLimiting();
 
 if (!app.Environment.IsEnvironment("Testing"))
@@ -78,7 +90,7 @@ if (!app.Environment.IsEnvironment("Testing"))
     catch (Exception ex)
     {
         Console.WriteLine($"Database seeding failed: {ex.Message}");
-        if (!app.Environment.IsDevelopment())
+        if (ex is InvalidOperationException || !app.Environment.IsDevelopment())
             throw;
     }
 }

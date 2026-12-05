@@ -8,6 +8,7 @@ import '../../../core/errors/failures/failure.dart';
 import '../../../core/errors/result/result.dart';
 import '../../../core/widgets/my_empty_state.dart';
 import '../../../shared/gaming_formatters.dart';
+import '../../../core/sync/data_revision.dart';
 import '../application/purchase_providers.dart';
 
 class PurchasesUiState {
@@ -102,6 +103,7 @@ class PurchasesController extends Notifier<PurchasesUiState> {
         );
     switch (result) {
       case Success():
+        ref.read(dataRevisionProvider.notifier).bump();
         await load();
         return true;
       case Failure_(:final failure):
@@ -239,6 +241,7 @@ class PurchasesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(purchasesControllerProvider);
     final controller = ref.read(purchasesControllerProvider.notifier);
+    listenForDataRevision(ref, () => controller.load());
     final fmt = DateFormat('yyyy-MM-dd HH:mm', 'en');
 
     return Scaffold(

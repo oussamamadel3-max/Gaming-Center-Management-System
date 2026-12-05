@@ -1,8 +1,10 @@
 using API.Attributes;
 using API.Infrastructure;
+using API.Live;
 using Application.Common.Permissions;
 using Application.Dtos.Accounts;
 using Application.Interfaces.Services;
+using Application.Services.Idempotency;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,18 +20,32 @@ namespace API.Controllers;
 public class AccountsController : ControllerBase
 {
     private readonly IAccountService _accounts;
+    private readonly IIdempotentCreate _idempotent;
+    private readonly LiveRequestContext _live;
 
-    public AccountsController(IAccountService accounts)
+    public AccountsController(IAccountService accounts, IIdempotentCreate idempotent, LiveRequestContext live)
     {
         _accounts = accounts;
+        _idempotent = idempotent;
+        _live = live;
     }
 
     /// <summary>Creates a customer account. Subscription dates stay empty.</summary>
     [HttpPost]
     public async Task<IResult> Create([FromBody] CreateAccountRequest request, CancellationToken cancellationToken)
     {
-        var data = await _accounts.CreateAsync(request, cancellationToken);
-        return ApiResponse.Success("تم إنشاء الحساب.", data, StatusCodes.Status201Created);
+        var outcome = await _idempotent.ExecuteForSystemOwnerAsync(
+            _live.IdempotencyKey,
+            request,
+            "account",
+            async () =>
+            {
+                var data = await _accounts.CreateAsync(request, cancellationToken);
+                return (data.UserId, data);
+            },
+            cancellationToken);
+
+        return ApiResponse.Success("تم إنشاء الحساب.", outcome.Value, StatusCodes.Status201Created);
     }
 
     /// <summary>Lists customer accounts.</summary>
@@ -52,7 +68,7 @@ public class AccountsController : ControllerBase
     [HttpPost("{userId}/disable")]
     public async Task<IResult> Disable(string userId, CancellationToken cancellationToken)
     {
-        var data = await _accounts.DisableAsync(userId, cancellationToken);
+        var data = await _accounts.DisableAsync(userId, _live.ReadIfMatch(), cancellationToken);
         return ApiResponse.Success("تم تعطيل الحساب.", data);
     }
 
@@ -60,7 +76,7 @@ public class AccountsController : ControllerBase
     [HttpPost("{userId}/enable")]
     public async Task<IResult> Enable(string userId, CancellationToken cancellationToken)
     {
-        var data = await _accounts.EnableAsync(userId, cancellationToken);
+        var data = await _accounts.EnableAsync(userId, _live.ReadIfMatch(), cancellationToken);
         return ApiResponse.Success("تم تفعيل الحساب.", data);
     }
 
@@ -68,7 +84,7 @@ public class AccountsController : ControllerBase
     [HttpPut("{userId}/subscription")]
     public async Task<IResult> SetSubscription(string userId, [FromBody] SetSubscriptionRequest request, CancellationToken cancellationToken)
     {
-        var data = await _accounts.SetSubscriptionAsync(userId, request, cancellationToken);
+        var data = await _accounts.SetSubscriptionAsync(userId, request, _live.ReadIfMatch(), cancellationToken);
         return ApiResponse.Success("تم تحديث الاشتراك.", data);
     }
 }

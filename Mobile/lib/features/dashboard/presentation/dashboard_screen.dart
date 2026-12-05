@@ -9,6 +9,7 @@ import '../../../core/widgets/my_empty_state.dart';
 import '../../../shared/design/gaming_design.dart';
 import '../../auth/application/auth_providers.dart';
 import '../application/dashboard_providers.dart';
+import '../../../core/sync/data_revision.dart';
 import 'dashboard_controller.dart';
 
 /// Dashboard home (`FR-026`, SRS §10.1.2 "لوحة التحكم").
@@ -100,6 +101,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   Widget build(BuildContext context) {
     final state = ref.watch(dashboardControllerProvider);
     final controller = ref.read(dashboardControllerProvider.notifier);
+    listenForDataRevision(
+      ref,
+      () => ref.read(dashboardControllerProvider.notifier).load(refresh: true),
+    );
     final data = state.data;
 
     final periods = DashboardPeriod.values;

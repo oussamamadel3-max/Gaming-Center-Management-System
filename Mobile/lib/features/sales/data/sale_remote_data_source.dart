@@ -1,6 +1,7 @@
 import '../../../config/gaming_center_endpoints.dart';
 import '../../../core/errors/result/result.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/idempotency_key.dart';
 import 'sale_models.dart';
 
 class SaleRemoteDataSource extends ApiClient {
@@ -34,6 +35,7 @@ class SaleRemoteDataSource extends ApiClient {
     return post<SaleDto>(
       GamingCenterEndpoints.sales,
       data: request.toJson(),
+      headers: idempotencyHeaders(),
       parser: (json) => SaleDto.fromJson((json as Map).cast<String, dynamic>()),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/result/result.dart';
+import '../../../core/sync/data_revision.dart';
 import '../../../core/widgets/my_empty_state.dart';
 import '../../../shared/design/gaming_design.dart';
 import '../../../shared/gaming_formatters.dart';
@@ -207,6 +208,7 @@ class ReportsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(reportsControllerProvider);
     final controller = ref.read(reportsControllerProvider.notifier);
+    listenForDataRevision(ref, () => controller.load());
 
     return Scaffold(
       backgroundColor: GcColors.bg,

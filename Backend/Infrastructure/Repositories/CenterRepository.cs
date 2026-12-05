@@ -22,8 +22,9 @@ public class CenterRepository : Repository<Center>, ICenterRepository
         Guid centerId,
         DateTimeOffset startUtc,
         DateTimeOffset endUtc,
+        DateTimeOffset? expectedUpdatedAt,
         CancellationToken cancellationToken = default)
-        => DbSet.Where(c => c.Id == centerId)
+        => DbSet.Where(c => c.Id == centerId && c.UpdatedAt == expectedUpdatedAt)
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(c => c.SubscriptionStartUtc, startUtc)
                 .SetProperty(c => c.SubscriptionEndUtc, endUtc)

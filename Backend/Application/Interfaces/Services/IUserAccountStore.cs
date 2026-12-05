@@ -1,4 +1,5 @@
 using Application.Dtos.Accounts;
+using Application.Common.Security;
 using Domain.Entities.Auth;
 
 namespace Application.Interfaces.Services;
@@ -36,11 +37,17 @@ public interface IUserAccountStore
     Task<CustomerAccountRecord?> FindCustomerAsync(string userId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Sets <c>IsActive</c> on the user and the center together.
+    /// Sets <c>IsActive</c> on the user and the center together when <paramref name="expectedUpdatedAt"/> matches <c>Center.UpdatedAt</c>.
     /// When <paramref name="revokeSessions"/> is true, refresh tokens and sessions are revoked in the same transaction.
-    /// Subscription dates are not modified. Returns false when the user/center pair does not exist.
+    /// Subscription dates are not modified.
     /// </summary>
-    Task<bool> SetCustomerActiveAsync(string userId, Guid centerId, bool isActive, bool revokeSessions, CancellationToken cancellationToken = default);
+    Task<CenterWriteOutcome> SetCustomerActiveAsync(
+        string userId,
+        Guid centerId,
+        bool isActive,
+        bool revokeSessions,
+        DateTimeOffset? expectedUpdatedAt,
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Verifies the current password and replaces it. A wrong current password leaves the stored hash unchanged.

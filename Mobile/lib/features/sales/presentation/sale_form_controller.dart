@@ -6,6 +6,7 @@ import '../../../core/errors/failures/failure.dart';
 import '../../../core/errors/result/result.dart';
 import 'package:app_core/shared/gaming_formatters.dart';
 
+import '../../../core/sync/data_revision.dart';
 import '../application/sale_providers.dart';
 
 class SaleFormUiState {
@@ -221,6 +222,7 @@ class SaleFormController extends Notifier<SaleFormUiState> {
     switch (result) {
       case Success():
         state = state.copyWith(isSaving: false);
+        ref.read(dataRevisionProvider.notifier).bump();
         return true;
       case Failure_(:final failure):
         state = state.copyWith(

@@ -27,6 +27,7 @@ public class AppDbContext : IdentityDbContext<User, Role, string>
     public DbSet<SaleItem> SaleItems => Set<SaleItem>();
     public DbSet<Purchase> Purchases => Set<Purchase>();
     public DbSet<OperationalExpense> OperationalExpenses => Set<OperationalExpense>();
+    public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

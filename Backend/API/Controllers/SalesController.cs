@@ -1,8 +1,10 @@
 using API.Attributes;
 using API.Infrastructure;
+using API.Live;
 using Application.Common.Permissions;
 using Application.Dtos.Sales;
 using Application.Interfaces.Services;
+using Application.Services.Idempotency;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,18 +16,35 @@ namespace API.Controllers;
 public class SalesController : ControllerBase
 {
     private readonly ISaleService _sales;
+    private readonly IIdempotentCreate _idempotent;
+    private readonly LiveRequestContext _live;
 
-    public SalesController(ISaleService sales)
+    public SalesController(ISaleService sales, IIdempotentCreate idempotent, LiveRequestContext live)
     {
         _sales = sales;
+        _idempotent = idempotent;
+        _live = live;
     }
 
     [HttpPost]
     [AuthorizePermission(SystemPermissions.Sales.Create)]
     public async Task<IResult> Create([FromBody] CreateSaleRequest request, CancellationToken cancellationToken)
     {
-        var data = await _sales.CreateAsync(request, cancellationToken);
-        return ApiResponse.Success("تم إنشاء البيع.", data, StatusCodes.Status201Created);
+        var outcome = await _idempotent.ExecuteForCenterAsync(
+            _live.IdempotencyKey,
+            request,
+            "sale",
+            async () =>
+            {
+                var data = await _sales.CreateAsync(request, cancellationToken);
+                return (data.Id.ToString(), data);
+            },
+            cancellationToken);
+
+        if (!outcome.IsReplay)
+            await _live.PublishStoreAsync("sales", cancellationToken);
+
+        return ApiResponse.Success("تم إنشاء البيع.", outcome.Value, StatusCodes.Status201Created);
     }
 
     [HttpGet]

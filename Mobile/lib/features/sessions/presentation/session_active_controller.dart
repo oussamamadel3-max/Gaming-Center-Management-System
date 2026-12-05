@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/failures/failure.dart';
 import '../../../core/errors/result/result.dart';
+import '../../../core/sync/data_revision.dart';
 import '../application/session_providers.dart';
 
 class SessionActiveUiState {
@@ -105,6 +106,7 @@ class SessionActiveController
           activeSession: data.toActiveSession(),
           clearError: true,
         );
+        ref.read(dataRevisionProvider.notifier).bump();
         return true;
       case Failure_(:final failure):
         state = state.copyWith(
@@ -139,6 +141,7 @@ class SessionActiveController
           isEnding: false,
           clearActiveSession: true,
         );
+        ref.read(dataRevisionProvider.notifier).bump();
         return data.id;
       case Failure_(:final failure):
         state = state.copyWith(

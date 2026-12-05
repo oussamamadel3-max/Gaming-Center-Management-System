@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/failures/failure.dart';
 import '../../../core/errors/result/result.dart';
+import '../../../core/sync/data_revision.dart';
 import '../application/device_providers.dart';
 
 class DevicesListUiState {
@@ -180,6 +181,7 @@ class DevicesListController extends Notifier<DevicesListUiState> {
     switch (result) {
       case Success():
         state = state.copyWith(isSaving: false);
+        ref.read(dataRevisionProvider.notifier).bump();
         await load(refresh: true);
         return true;
       case Failure_(:final failure):

@@ -22,6 +22,12 @@ public class ApiTestFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string ServiceProviderUserName = "it_provider";
     public const string ServiceProviderPassword = "IntegrationTest!1";
+    public const string TestingSigningKey = "TESTING_ONLY_CHANGE_ME_LONG_RANDOM_SECRET_KEY_32+";
+
+    static ApiTestFixture()
+    {
+        Environment.SetEnvironmentVariable("Jwt__SigningKey", TestingSigningKey);
+    }
 
     protected virtual bool EnforceCsrf => false;
 

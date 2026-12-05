@@ -45,6 +45,7 @@ public sealed class AccountDetailShape
     public bool IsActive { get; set; }
     public DateTimeOffset? SubscriptionStartUtc { get; set; }
     public DateTimeOffset? SubscriptionEndUtc { get; set; }
+    public DateTimeOffset? UpdatedAt { get; set; }
 }
 
 /// <summary>A customer created through <c>POST /api/Accounts</c> and logged in.</summary>
@@ -100,6 +101,7 @@ public static class TestApiHelpers
             })
         };
         createRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", serviceProviderToken);
+        createRequest.Headers.TryAddWithoutValidation("Idempotency-Key", Guid.NewGuid().ToString("N"));
 
         var createResponse = await anonymousClient.SendAsync(createRequest);
         createResponse.EnsureSuccessStatusCode();
@@ -117,6 +119,7 @@ public static class TestApiHelpers
                 })
             };
             subscriptionRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", serviceProviderToken);
+            subscriptionRequest.Headers.TryAddWithoutValidation("If-Match", "null");
             var subscriptionResponse = await anonymousClient.SendAsync(subscriptionRequest);
             subscriptionResponse.EnsureSuccessStatusCode();
         }

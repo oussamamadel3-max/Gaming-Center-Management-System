@@ -16,12 +16,12 @@ public interface IAccountService
     /// <summary>Account detail for one customer.</summary>
     Task<AccountDetailDto> GetAsync(string userId, CancellationToken cancellationToken = default);
 
-    /// <summary>Disables the user and center and revokes refresh tokens.</summary>
-    Task<AccountDetailDto> DisableAsync(string userId, CancellationToken cancellationToken = default);
+    /// <summary>Disables the user and center and revokes refresh tokens when <paramref name="expectedUpdatedAt"/> still matches.</summary>
+    Task<AccountDetailDto> DisableAsync(string userId, DateTimeOffset? expectedUpdatedAt, CancellationToken cancellationToken = default);
 
-    /// <summary>Re-enables the user and center without changing subscription dates.</summary>
-    Task<AccountDetailDto> EnableAsync(string userId, CancellationToken cancellationToken = default);
+    /// <summary>Re-enables the user and center without changing subscription dates when <paramref name="expectedUpdatedAt"/> still matches.</summary>
+    Task<AccountDetailDto> EnableAsync(string userId, DateTimeOffset? expectedUpdatedAt, CancellationToken cancellationToken = default);
 
-    /// <summary>Sets the current subscription window. End must be after start.</summary>
-    Task<AccountDetailDto> SetSubscriptionAsync(string userId, SetSubscriptionRequest request, CancellationToken cancellationToken = default);
+    /// <summary>Sets the current subscription window when <paramref name="expectedUpdatedAt"/> still matches. End must be after start.</summary>
+    Task<AccountDetailDto> SetSubscriptionAsync(string userId, SetSubscriptionRequest request, DateTimeOffset? expectedUpdatedAt, CancellationToken cancellationToken = default);
 }

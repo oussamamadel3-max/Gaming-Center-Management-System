@@ -8,13 +8,14 @@ public interface ICenterRepository : IRepository<Center>
     Task<bool> ExistsByNameAsync(string centerName, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Atomically writes the subscription window for one center.
-    /// Returns the number of rows updated (0 when the center does not exist).
+    /// Atomically writes the subscription window when <paramref name="expectedUpdatedAt"/> matches the stored value.
+    /// Returns the number of rows updated (0 when the center is missing or the version does not match).
     /// Does not change <c>IsActive</c>.
     /// </summary>
     Task<int> SetSubscriptionWindowAsync(
         Guid centerId,
         DateTimeOffset startUtc,
         DateTimeOffset endUtc,
+        DateTimeOffset? expectedUpdatedAt,
         CancellationToken cancellationToken = default);
 }

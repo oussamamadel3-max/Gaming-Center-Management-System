@@ -7,9 +7,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/account_navigation.dart';
 import 'app/gaming_feature_routes.dart';
+import 'config/flavor_base_url.dart';
 import 'config/gaming_center_endpoints.dart';
 import 'core/config/app_core_config.dart';
 import 'core/router/app_router.dart';
+import 'core/sync/live_hub_host.dart';
 import 'core/theme/theme.dart';
 import 'shared/design/gaming_design.dart';
 import 'core/translations/app_localization.dart';
@@ -17,22 +19,9 @@ import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/session_expired_screen.dart';
 import 'features/dashboard/presentation/dashboard_screen.dart';
 
-/// Backend base URL (dev). Prefer the HTTP launch profile
-/// (`http://localhost:5012`) so desktop/web clients avoid the ASP.NET
-/// development HTTPS certificate trust prompt. HTTPS remains available at
-/// `https://localhost:7157`.
-///
-/// Override at launch with `--dart-define=API_BASE_URL=http://HOST:5012`:
-/// - Android emulator: `http://10.0.2.2:5012`
-/// - Physical Android device on the same LAN: host machine IPv4, e.g.
-///   `http://192.168.1.100:5012` (Backend must bind `0.0.0.0:5012`)
-///
-/// Feature screens live under `lib/features/*/presentation/` (see
-/// `lib/features/README.md`); this file only wires `app_core` + host config.
-const _devBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'http://localhost:5012',
-);
+/// Android flavors set this from resources. Tests and other targets use the
+/// local default unless `--dart-define=API_BASE_URL=...` is passed at build time.
+Future<String> _resolveBaseUrl() => resolveApiBaseUrl();
 
 final _goRouterProvider = Provider<GoRouter>((ref) {
   return createAppRouter(
@@ -56,6 +45,7 @@ void main() async {
     SemanticsBinding.instance.ensureSemantics();
   }
   final sharedPreferences = await SharedPreferences.getInstance();
+  final baseUrl = await _resolveBaseUrl();
 
   runApp(
     ProviderScope(
@@ -63,7 +53,7 @@ void main() async {
         sharedPreferencesProvider.overrideWithValue(sharedPreferences),
         appCoreConfigProvider.overrideWithValue(
           AppCoreConfig(
-            baseUrl: _devBaseUrl,
+            baseUrl: baseUrl,
             auth: const AuthEndpoints(
               login: GamingCenterEndpoints.authLogin,
               refresh: GamingCenterEndpoints.authRefresh,
@@ -100,6 +90,9 @@ class GamingCenterApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
+      builder: (context, child) => LiveHubHost(
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

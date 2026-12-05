@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/sync/data_revision.dart';
 import '../../../core/widgets/my_empty_state.dart';
 import '../../../shared/design/gaming_design.dart';
 import '../../../shared/gaming_formatters.dart';
@@ -85,6 +86,10 @@ class _PurchasesExpensesScreenState
   Widget build(BuildContext context) {
     final purchases = ref.watch(purchasesControllerProvider);
     final expenses = ref.watch(expensesControllerProvider);
+    listenForDataRevision(ref, () {
+      ref.read(purchasesControllerProvider.notifier).load();
+      ref.read(expensesControllerProvider.notifier).load();
+    });
     final fmt = DateFormat('yyyy-MM-dd HH:mm', 'en');
 
     final isLoading = purchases.isLoading || expenses.isLoading;

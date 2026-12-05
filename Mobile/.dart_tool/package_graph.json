@@ -18,7 +18,8 @@
         "intl",
         "json_annotation",
         "pretty_dio_logger",
-        "shared_preferences"
+        "shared_preferences",
+        "signalr_netcore"
       ],
       "devDependencies": [
         "build_runner",
@@ -144,6 +145,19 @@
         "stream_channel",
         "test_api",
         "vector_math"
+      ]
+    },
+    {
+      "name": "signalr_netcore",
+      "version": "1.4.4",
+      "dependencies": [
+        "flutter",
+        "http",
+        "logging",
+        "message_pack_dart",
+        "sse_channel",
+        "tuple",
+        "web_socket_channel"
       ]
     },
     {
@@ -666,6 +680,28 @@
       ]
     },
     {
+      "name": "message_pack_dart",
+      "version": "2.0.1",
+      "dependencies": []
+    },
+    {
+      "name": "sse_channel",
+      "version": "0.1.1",
+      "dependencies": [
+        "async",
+        "http",
+        "pool",
+        "sse",
+        "stream_channel",
+        "uuid"
+      ]
+    },
+    {
+      "name": "tuple",
+      "version": "2.0.2",
+      "dependencies": []
+    },
+    {
       "name": "path_provider",
       "version": "2.1.6",
       "dependencies": [
@@ -944,6 +980,27 @@
       "dependencies": [
         "source_span",
         "string_scanner"
+      ]
+    },
+    {
+      "name": "uuid",
+      "version": "4.6.0",
+      "dependencies": [
+        "crypto",
+        "fixnum"
+      ]
+    },
+    {
+      "name": "sse",
+      "version": "4.2.0",
+      "dependencies": [
+        "async",
+        "collection",
+        "logging",
+        "pool",
+        "shelf",
+        "stream_channel",
+        "web"
       ]
     },
     {

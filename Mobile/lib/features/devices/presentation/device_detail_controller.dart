@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/failures/failure.dart';
 import '../../../core/errors/result/result.dart';
+import '../../../core/sync/data_revision.dart';
 import '../application/device_providers.dart';
 
 class DeviceDetailUiState {
@@ -126,6 +127,7 @@ class DeviceDetailController
     switch (result) {
       case Success(:final data):
         state = state.copyWith(isSaving: false, device: data);
+        ref.read(dataRevisionProvider.notifier).bump();
         return true;
       case Failure_(:final failure):
         state = state.copyWith(isSaving: false, actionError: _message(failure));
@@ -149,6 +151,7 @@ class DeviceDetailController
     switch (result) {
       case Success(:final data):
         state = state.copyWith(isSaving: false, device: data);
+        ref.read(dataRevisionProvider.notifier).bump();
         return true;
       case Failure_(:final failure):
         state = state.copyWith(isSaving: false, actionError: _message(failure));

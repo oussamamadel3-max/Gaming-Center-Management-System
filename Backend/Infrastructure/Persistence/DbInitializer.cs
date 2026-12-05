@@ -1,4 +1,5 @@
 using Application.Common.Permissions;
+using Application.Common.Security;
 using Domain.Entities.Auth;
 using Infrastructure.Identity.Services;
 using Microsoft.AspNetCore.Identity;
@@ -69,10 +70,12 @@ public static class DbInitializer
 
         await RemoveRolePermissionAsync(db, serviceProvider.Id, SystemPermissions.Centers.View);
 
-        if (environment.IsDevelopment())
+        if (EnvironmentBoundary.AllowsDemoSystemOwner(environment.EnvironmentName))
         {
             var userName = configuration["Seed:ServiceProviderUserName"] ?? "provider";
-            var password = configuration["Seed:ServiceProviderPassword"] ?? "ChangeMe!Provider1";
+            var password = configuration["Seed:ServiceProviderPassword"];
+            if (string.IsNullOrWhiteSpace(password))
+                throw new InvalidOperationException("Seed:ServiceProviderPassword is required in Development and must be supplied by the environment.");
 
             var existing = await userManager.FindByNameAsync(userName);
             if (existing is null)

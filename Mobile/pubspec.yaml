@@ -21,6 +21,7 @@ dependencies:
   google_fonts: ^6.2.1
   pretty_dio_logger: ^1.4.0
   intl: any
+  signalr_netcore: ^1.4.4
 
 dev_dependencies:
   flutter_test:

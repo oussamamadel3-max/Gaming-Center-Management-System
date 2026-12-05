@@ -1,3 +1,4 @@
+using Application.Common.Security;
 using Application.Dtos.Accounts;
 using Application.Exceptions;
 using Application.Interfaces.Repositories;
@@ -15,11 +16,13 @@ public class AccountService : IAccountService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IUserAccountStore _userAccounts;
+    private readonly ILiveEventPublisher _live;
 
-    public AccountService(IUnitOfWork unitOfWork, IUserAccountStore userAccounts)
+    public AccountService(IUnitOfWork unitOfWork, IUserAccountStore userAccounts, ILiveEventPublisher? live = null)
     {
         _unitOfWork = unitOfWork;
         _userAccounts = userAccounts;
+        _live = live ?? NullLiveEventPublisher.Instance;
     }
 
     /// <inheritdoc />
@@ -76,7 +79,9 @@ public class AccountService : IAccountService
                 : "تعذر إنشاء الحساب.");
         }
 
-        return Map(await RequireCustomerAsync(user.Id, cancellationToken));
+        var created = await RequireCustomerAsync(user.Id, cancellationToken);
+        await _live.PublishAccountEventAsync("AccountStateChanged", created.UserId, created.CenterId, cancellationToken);
+        return Map(created);
     }
 
     /// <inheritdoc />
@@ -97,29 +102,29 @@ public class AccountService : IAccountService
         => Map(await RequireCustomerAsync(userId, cancellationToken));
 
     /// <inheritdoc />
-    public async Task<AccountDetailDto> DisableAsync(string userId, CancellationToken cancellationToken = default)
+    public async Task<AccountDetailDto> DisableAsync(string userId, DateTimeOffset? expectedUpdatedAt, CancellationToken cancellationToken = default)
     {
         var account = await RequireCustomerAsync(userId, cancellationToken);
-        var updated = await _userAccounts.SetCustomerActiveAsync(account.UserId, account.CenterId, false, revokeSessions: true, cancellationToken);
-        if (!updated)
-            throw new ConflictException("تعذر تعطيل الحساب.");
-
+        await ApplyActiveAsync(account, false, revokeSessions: true, expectedUpdatedAt, cancellationToken);
+        await _live.PublishAccountEventAsync("AccountSuspended", account.UserId, account.CenterId, cancellationToken);
         return Map(await RequireCustomerAsync(userId, cancellationToken));
     }
 
     /// <inheritdoc />
-    public async Task<AccountDetailDto> EnableAsync(string userId, CancellationToken cancellationToken = default)
+    public async Task<AccountDetailDto> EnableAsync(string userId, DateTimeOffset? expectedUpdatedAt, CancellationToken cancellationToken = default)
     {
         var account = await RequireCustomerAsync(userId, cancellationToken);
-        var updated = await _userAccounts.SetCustomerActiveAsync(account.UserId, account.CenterId, true, revokeSessions: false, cancellationToken);
-        if (!updated)
-            throw new ConflictException("تعذر تفعيل الحساب.");
-
+        await ApplyActiveAsync(account, true, revokeSessions: false, expectedUpdatedAt, cancellationToken);
+        await _live.PublishAccountEventAsync("AccountActivated", account.UserId, account.CenterId, cancellationToken);
         return Map(await RequireCustomerAsync(userId, cancellationToken));
     }
 
     /// <inheritdoc />
-    public async Task<AccountDetailDto> SetSubscriptionAsync(string userId, SetSubscriptionRequest request, CancellationToken cancellationToken = default)
+    public async Task<AccountDetailDto> SetSubscriptionAsync(
+        string userId,
+        SetSubscriptionRequest request,
+        DateTimeOffset? expectedUpdatedAt,
+        CancellationToken cancellationToken = default)
     {
         var account = await RequireCustomerAsync(userId, cancellationToken);
         if (request.SubscriptionEndUtc <= request.SubscriptionStartUtc)
@@ -129,12 +134,47 @@ public class AccountService : IAccountService
             account.CenterId,
             request.SubscriptionStartUtc,
             request.SubscriptionEndUtc,
+            expectedUpdatedAt,
             cancellationToken);
 
         if (affected == 0)
+            await ThrowCenterConflictAsync(account.CenterId, userId, cancellationToken);
+
+        await _live.PublishAccountEventAsync("SubscriptionRenewed", account.UserId, account.CenterId, cancellationToken);
+        return Map(await RequireCustomerAsync(userId, cancellationToken));
+    }
+
+    private async Task ApplyActiveAsync(
+        CustomerAccountRecord account,
+        bool isActive,
+        bool revokeSessions,
+        DateTimeOffset? expectedUpdatedAt,
+        CancellationToken cancellationToken)
+    {
+        var outcome = await _userAccounts.SetCustomerActiveAsync(
+            account.UserId,
+            account.CenterId,
+            isActive,
+            revokeSessions,
+            expectedUpdatedAt,
+            cancellationToken);
+
+        if (outcome == CenterWriteOutcome.Updated)
+            return;
+
+        if (outcome == CenterWriteOutcome.Conflict)
+            throw new ConflictException("تم تعديل الحساب من جهة أخرى. أعد التحميل ثم أعد المحاولة.", "CONCURRENCY_CONFLICT");
+
+        throw new NotFoundException("الحساب", account.UserId);
+    }
+
+    private async Task ThrowCenterConflictAsync(Guid centerId, string userId, CancellationToken cancellationToken)
+    {
+        var center = await _unitOfWork.Centers.GetByIdAsync(centerId, cancellationToken);
+        if (center is null)
             throw new NotFoundException("الحساب", userId);
 
-        return Map(await RequireCustomerAsync(userId, cancellationToken));
+        throw new ConflictException("تم تعديل الحساب من جهة أخرى. أعد التحميل ثم أعد المحاولة.", "CONCURRENCY_CONFLICT");
     }
 
     private async Task<CustomerAccountRecord> RequireCustomerAsync(string userId, CancellationToken cancellationToken)
@@ -149,6 +189,7 @@ public class AccountService : IAccountService
         CreatedAtUtc = row.CreatedAtUtc,
         SubscriptionStartUtc = row.SubscriptionStartUtc,
         SubscriptionEndUtc = row.SubscriptionEndUtc,
-        IsActive = row.IsActive
+        IsActive = row.IsActive,
+        UpdatedAt = row.UpdatedAt
     };
 }

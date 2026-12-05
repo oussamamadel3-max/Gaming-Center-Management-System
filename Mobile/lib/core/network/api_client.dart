@@ -19,14 +19,30 @@ abstract class ApiClient {
   Future<Result<T>> post<T>(
     String path, {
     dynamic data,
+    Map<String, String>? headers,
     required T Function(dynamic json) parser,
-  }) => _wrap(() => dio.post(path, data: data), parser);
+  }) => _wrap(
+    () => dio.post(
+      path,
+      data: data,
+      options: headers == null ? null : Options(headers: headers),
+    ),
+    parser,
+  );
 
   Future<Result<T>> put<T>(
     String path, {
     dynamic data,
+    Map<String, String>? headers,
     required T Function(dynamic json) parser,
-  }) => _wrap(() => dio.put(path, data: data), parser);
+  }) => _wrap(
+    () => dio.put(
+      path,
+      data: data,
+      options: headers == null ? null : Options(headers: headers),
+    ),
+    parser,
+  );
 
   Future<Result<T>> patch<T>(
     String path, {
