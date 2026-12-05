@@ -22,4 +22,16 @@ public interface IGamingSessionRepository : IRepository<GamingSession>
         DateTimeOffset? fromUtc = null,
         DateTimeOffset? toUtc = null,
         CancellationToken cancellationToken = default);
+
+    /// <summary>One page of the same filter as <see cref="ListByCenterAsync"/>, newest start time first.</summary>
+    Task<(IReadOnlyList<GamingSession> Items, int TotalCount)> ListPageByCenterAsync(
+        Guid centerId,
+        Guid? deviceId,
+        DeviceType? deviceType,
+        SessionStatus? status,
+        DateTimeOffset? fromUtc,
+        DateTimeOffset? toUtc,
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default);
 }

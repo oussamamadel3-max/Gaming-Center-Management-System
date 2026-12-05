@@ -1,6 +1,7 @@
 using API.Attributes;
 using API.Infrastructure;
 using API.Live;
+using Application.Common.Paging;
 using Application.Common.Permissions;
 using Application.Dtos.Accounts;
 using Application.Interfaces.Services;
@@ -48,11 +49,11 @@ public class AccountsController : ControllerBase
         return ApiResponse.Success("تم إنشاء الحساب.", outcome.Value, StatusCodes.Status201Created);
     }
 
-    /// <summary>Lists customer accounts.</summary>
+    /// <summary>Returns one page of customer accounts.</summary>
     [HttpGet]
-    public async Task<IResult> List(CancellationToken cancellationToken)
+    public async Task<IResult> List([FromQuery] int? page, [FromQuery] int? pageSize, CancellationToken cancellationToken)
     {
-        var data = await _accounts.ListAsync(cancellationToken);
+        var data = await _accounts.ListAsync(PageRequest.Normalize(page, pageSize), cancellationToken);
         return ApiResponse.Success("تم جلب الحسابات.", data);
     }
 

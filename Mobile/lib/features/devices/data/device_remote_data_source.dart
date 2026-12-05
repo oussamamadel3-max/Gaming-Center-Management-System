@@ -1,6 +1,7 @@
 import '../../../config/gaming_center_endpoints.dart';
 import '../../../core/errors/result/result.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/paged_list.dart';
 import 'device_models.dart';
 
 /// Remote data source for `/api/Devices*` and session helpers used by devices.
@@ -72,17 +73,19 @@ class DeviceRemoteDataSource extends ApiClient {
     );
   }
 
-  Future<Result<List<DeviceSessionDto>>> listSessionsForDevice(String deviceId) {
-    return get<List<DeviceSessionDto>>(
+  Future<Result<PagedList<DeviceSessionDto>>> listSessionsForDevice(
+    String deviceId, {
+    int page = 1,
+    int pageSize = 20,
+  }) {
+    return get<PagedList<DeviceSessionDto>>(
       GamingCenterEndpoints.sessions,
-      queryParameters: {'deviceId': deviceId},
-      parser: (json) {
-        final list = json is List ? json : const [];
-        return list
-            .whereType<Map>()
-            .map((e) => DeviceSessionDto.fromJson(e.cast<String, dynamic>()))
-            .toList();
+      queryParameters: {
+        'deviceId': deviceId,
+        'page': page,
+        'pageSize': pageSize,
       },
+      parser: (json) => PagedList.parse(json, DeviceSessionDto.fromJson),
     );
   }
 }

@@ -29,7 +29,22 @@ public class ApiTestFixture : WebApplicationFactory<Program>, IAsyncLifetime
         Environment.SetEnvironmentVariable("Jwt__SigningKey", TestingSigningKey);
     }
 
+    private static int _clientSequence;
+
     protected virtual bool EnforceCsrf => false;
+
+    /// <summary>
+    /// Gives each test client its own address for the auth rate-limit policy.
+    /// The header is read only when the API environment is Testing.
+    /// </summary>
+    protected override void ConfigureClient(HttpClient client)
+    {
+        base.ConfigureClient(client);
+        var sequence = Interlocked.Increment(ref _clientSequence);
+        client.DefaultRequestHeaders.TryAddWithoutValidation(
+            "X-Test-Ip",
+            $"10.255.{(sequence / 250) % 250}.{sequence % 250 + 1}");
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

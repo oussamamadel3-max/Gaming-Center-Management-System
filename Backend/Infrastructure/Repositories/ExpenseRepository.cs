@@ -35,4 +35,31 @@ public class ExpenseRepository : Repository<OperationalExpense>, IExpenseReposit
 
         return await query.OrderByDescending(e => e.ExpenseDateTimeUtc).ToListAsync(cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<(IReadOnlyList<OperationalExpense> Items, int TotalCount)> GetPageByCenterInRangeAsync(
+        Guid centerId,
+        DateTimeOffset fromUtc,
+        DateTimeOffset toUtc,
+        ExpenseCategory? category,
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        var filtered = DbSet.AsNoTracking()
+            .Where(e => e.CenterId == centerId
+                        && e.ExpenseDateTimeUtc >= fromUtc
+                        && e.ExpenseDateTimeUtc <= toUtc);
+        if (category.HasValue)
+            filtered = filtered.Where(e => e.Category == category.Value);
+
+        var total = await filtered.CountAsync(cancellationToken);
+        var items = await filtered
+            .OrderByDescending(e => e.ExpenseDateTimeUtc)
+            .ThenByDescending(e => e.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+        return (items, total);
+    }
 }

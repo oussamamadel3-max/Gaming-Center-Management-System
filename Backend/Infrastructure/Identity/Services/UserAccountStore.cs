@@ -202,6 +202,27 @@ public class UserAccountStore : IUserAccountStore
     }
 
     /// <inheritdoc />
+    public async Task<(IReadOnlyList<CustomerAccountRecord> Items, int TotalCount)> ListCustomersPageAsync(
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        var role = await _roleManager.FindByNameAsync(CenterOwnerRole);
+        if (role is null)
+            return ([], 0);
+
+        var query = CustomerQuery(role.Id);
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query
+            .OrderByDescending(row => row.CreatedAtUtc)
+            .ThenBy(row => row.UserId)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+        return (items, total);
+    }
+
+    /// <inheritdoc />
     public async Task<CustomerAccountRecord?> FindCustomerAsync(string userId, CancellationToken cancellationToken = default)
     {
         var role = await _roleManager.FindByNameAsync(CenterOwnerRole);

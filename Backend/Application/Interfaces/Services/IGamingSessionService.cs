@@ -1,3 +1,4 @@
+using Application.Common.Paging;
 using Application.Dtos.Sessions;
 
 namespace Application.Interfaces.Services;
@@ -10,7 +11,7 @@ public interface IGamingSessionService
     Task<IReadOnlyList<ActiveSessionDto>> GetActiveSessionsAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Lists gaming sessions for the current center matching optional filter criteria.
+    /// One page of gaming sessions for the current center matching optional filter criteria.
     /// </summary>
-    Task<IReadOnlyList<GamingSessionDto>> ListAsync(SessionFilter? filter = null, CancellationToken cancellationToken = default);
+    Task<PagedResult<GamingSessionDto>> ListAsync(SessionFilter? filter, PageRequest page, CancellationToken cancellationToken = default);
 }

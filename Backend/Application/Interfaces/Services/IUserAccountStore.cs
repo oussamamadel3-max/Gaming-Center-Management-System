@@ -33,6 +33,9 @@ public interface IUserAccountStore
     /// <summary>Center-owner accounts only. No devices, sessions, or money.</summary>
     Task<IReadOnlyList<CustomerAccountRecord>> ListCustomersAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>One page of center-owner accounts, newest first. The count is every customer.</summary>
+    Task<(IReadOnlyList<CustomerAccountRecord> Items, int TotalCount)> ListCustomersPageAsync(int skip, int take, CancellationToken cancellationToken = default);
+
     /// <summary>One center-owner account, or null when the id is not a customer.</summary>
     Task<CustomerAccountRecord?> FindCustomerAsync(string userId, CancellationToken cancellationToken = default);
 

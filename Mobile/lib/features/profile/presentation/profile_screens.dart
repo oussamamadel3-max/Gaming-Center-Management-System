@@ -135,10 +135,13 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     );
     if (!mounted) return;
     if (result is Success<void>) {
+      // Server revoked every refresh session; clear local auth and require a new login.
+      await ref.read(authUseCasesProvider).logout();
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم تغيير كلمة المرور')),
+        const SnackBar(content: Text('تم تغيير كلمة المرور. سجّل الدخول من جديد.')),
       );
-      context.pop();
+      context.go(AppRoutes.login);
       return;
     }
     setState(() {

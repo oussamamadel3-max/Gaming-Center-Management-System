@@ -11,6 +11,7 @@
 // `.autoDispose`.
 import 'package:app_core/core/errors/failures/failure.dart';
 import 'package:app_core/core/errors/result/result.dart';
+import 'package:app_core/core/network/paged_list.dart';
 import 'package:app_core/features/devices/application/device_providers.dart';
 import 'package:app_core/features/devices/data/device_repository.dart';
 import 'package:app_core/features/devices/presentation/device_detail_controller.dart';
@@ -34,9 +35,20 @@ class _FakeDeviceRepository implements DeviceRepository {
       Success(activeSessions);
 
   @override
-  Future<Result<List<DeviceSessionDto>>> listSessionsForDevice(
-    String deviceId,
-  ) async => const Success([]);
+  Future<Result<PagedList<DeviceSessionDto>>> listSessionsForDevice(
+    String deviceId, {
+    int page = 1,
+    int pageSize = 20,
+  }) async => const Success(
+    PagedList(
+      items: [],
+      page: 1,
+      pageSize: 20,
+      totalCount: 0,
+      totalPages: 0,
+      hasNextPage: false,
+    ),
+  );
 
   @override
   Future<Result<List<DeviceDto>>> list(DeviceFilter filter) async =>

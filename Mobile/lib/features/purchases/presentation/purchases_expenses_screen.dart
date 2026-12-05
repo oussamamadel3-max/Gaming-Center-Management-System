@@ -225,6 +225,15 @@ class _PurchasesExpensesScreenState
                             ref.read(expensesControllerProvider.notifier).load(),
                           ]);
                         },
+                        child: NotificationListener<ScrollNotification>(
+                        onNotification: (notification) {
+                          if (notification.metrics.axis == Axis.vertical &&
+                              notification.metrics.maxScrollExtent - notification.metrics.pixels <= 240) {
+                            ref.read(purchasesControllerProvider.notifier).loadMore();
+                            ref.read(expensesControllerProvider.notifier).loadMore();
+                          }
+                          return false;
+                        },
                         child: ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
                           itemCount: filtered.length,
@@ -265,6 +274,7 @@ class _PurchasesExpensesScreenState
                               ),
                             );
                           },
+                        ),
                         ),
                       ),
               ),

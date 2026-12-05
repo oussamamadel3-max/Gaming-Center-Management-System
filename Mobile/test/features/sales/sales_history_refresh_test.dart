@@ -10,6 +10,7 @@
 // refreshes. Only the explicit "30 يوم" button (`setLast30Days`) or a custom
 // range recomputed the window — a plain refresh did not.
 import 'package:app_core/core/errors/result/result.dart';
+import 'package:app_core/core/network/paged_list.dart';
 import 'package:app_core/features/sales/application/sale_providers.dart';
 import 'package:app_core/features/sales/data/sale_repository.dart';
 import 'package:app_core/features/sales/presentation/sales_history_controller.dart';
@@ -21,13 +22,32 @@ class _FakeSaleRepository implements SaleRepository {
   final List<SaleDto> allSales;
 
   @override
-  Future<Result<List<SaleDto>>> list({DateTime? fromUtc, DateTime? toUtc}) async {
+  Future<Result<PagedList<SaleDto>>> list({
+    DateTime? fromUtc,
+    DateTime? toUtc,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
     final sales = allSales.where((s) {
       if (fromUtc != null && s.saleDateTimeUtc.isBefore(fromUtc)) return false;
       if (toUtc != null && s.saleDateTimeUtc.isAfter(toUtc)) return false;
       return true;
     }).toList();
-    return Success(sales);
+    final start = (page - 1) * pageSize;
+    final slice = start >= sales.length
+        ? <SaleDto>[]
+        : sales.skip(start).take(pageSize).toList();
+    final totalPages = pageSize <= 0 ? 0 : (sales.length / pageSize).ceil();
+    return Success(
+      PagedList(
+        items: slice,
+        page: page,
+        pageSize: pageSize,
+        totalCount: sales.length,
+        totalPages: totalPages,
+        hasNextPage: page < totalPages,
+      ),
+    );
   }
 
   @override

@@ -155,6 +155,14 @@ class SalesHistoryScreen extends ConsumerWidget {
                       )
                     : RefreshIndicator(
                         onRefresh: () => controller.load(refresh: true),
+                        child: NotificationListener<ScrollNotification>(
+                        onNotification: (notification) {
+                          if (notification.metrics.axis == Axis.vertical &&
+                              notification.metrics.maxScrollExtent - notification.metrics.pixels <= 240) {
+                            controller.loadMore();
+                          }
+                          return false;
+                        },
                         child: ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
                           itemCount: state.filtered.length,
@@ -197,6 +205,7 @@ class SalesHistoryScreen extends ConsumerWidget {
                               ),
                             );
                           },
+                        ),
                         ),
                       ),
               ),

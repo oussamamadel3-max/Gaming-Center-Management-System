@@ -1,3 +1,4 @@
+using Application.Common.Paging;
 using Application.Common.Security;
 using Application.Dtos.Expenses;
 using Application.Exceptions;
@@ -51,16 +52,18 @@ public class ExpenseService : IExpenseService
         return expense.Adapt<ExpenseDto>();
     }
 
-    public async Task<IReadOnlyList<ExpenseDto>> ListAsync(
-        DateTimeOffset? fromUtc = null,
-        DateTimeOffset? toUtc = null,
-        ExpenseCategory? category = null,
+    /// <inheritdoc />
+    public async Task<PagedResult<ExpenseDto>> ListAsync(
+        DateTimeOffset? fromUtc,
+        DateTimeOffset? toUtc,
+        ExpenseCategory? category,
+        PageRequest page,
         CancellationToken cancellationToken = default)
     {
         var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var from = fromUtc ?? DateTimeOffset.UtcNow.AddDays(-30);
         var to = toUtc ?? DateTimeOffset.UtcNow;
-        var items = await _unitOfWork.Expenses.GetByCenterInRangeAsync(centerId, from, to, category, cancellationToken);
-        return items.Select(e => e.Adapt<ExpenseDto>()).ToList();
+        var (items, total) = await _unitOfWork.Expenses.GetPageByCenterInRangeAsync(centerId, from, to, category, page.Skip, page.PageSize, cancellationToken);
+        return PagedResult<ExpenseDto>.Create(items.Select(e => e.Adapt<ExpenseDto>()).ToList(), total, page);
     }
 }

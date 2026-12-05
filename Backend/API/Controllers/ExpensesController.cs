@@ -1,6 +1,7 @@
 using API.Attributes;
 using API.Infrastructure;
 using API.Live;
+using Application.Common.Paging;
 using Application.Common.Permissions;
 using Application.Dtos.Expenses;
 using Application.Interfaces.Services;
@@ -50,13 +51,16 @@ public class ExpensesController : ControllerBase
 
     [HttpGet]
     [AuthorizePermission(SystemPermissions.Expenses.View)]
+    /// <summary>Returns one page of expenses for the current center.</summary>
     public async Task<IResult> List(
         [FromQuery] DateTimeOffset? fromUtc,
         [FromQuery] DateTimeOffset? toUtc,
         [FromQuery] ExpenseCategory? category,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize,
         CancellationToken cancellationToken)
     {
-        var data = await _expenses.ListAsync(fromUtc, toUtc, category, cancellationToken);
+        var data = await _expenses.ListAsync(fromUtc, toUtc, category, PageRequest.Normalize(page, pageSize), cancellationToken);
         return ApiResponse.Success("تم جلب المصروفات.", data);
     }
 

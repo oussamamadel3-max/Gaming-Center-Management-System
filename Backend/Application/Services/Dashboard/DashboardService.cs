@@ -1,4 +1,5 @@
 using Application.Common.Security;
+using Application.Common.Time;
 using Application.Dtos.Dashboard;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
@@ -10,11 +11,13 @@ public class DashboardService : IDashboardService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly CenterScopeGate _centerScopeGate;
+    private readonly IStoreClock _storeClock;
 
-    public DashboardService(IUnitOfWork unitOfWork, CenterScopeGate centerScopeGate)
+    public DashboardService(IUnitOfWork unitOfWork, CenterScopeGate centerScopeGate, IStoreClock storeClock)
     {
         _unitOfWork = unitOfWork;
         _centerScopeGate = centerScopeGate;
+        _storeClock = storeClock;
     }
 
     public async Task<DashboardDto> GetDashboardAsync(DashboardRequest request, CancellationToken cancellationToken = default)
@@ -31,7 +34,8 @@ public class DashboardService : IDashboardService
         }
         else
         {
-            fromUtc = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.Zero);
+            // "Today" is the store-local calendar day shared by every center, not UTC midnight.
+            fromUtc = _storeClock.StartOfStoreDayUtc(now);
             toUtc = now;
         }
 
@@ -50,6 +54,7 @@ public class DashboardService : IDashboardService
             ServerUtcNow = now,
             FromUtc = fromUtc,
             ToUtc = toUtc,
+            StoreTimeZoneId = _storeClock.TimeZoneId,
             AvailableDevices = devices.Count(d => d.Status == DeviceStatus.Available),
             BusyDevices = devices.Count(d => d.Status == DeviceStatus.Busy),
             MaintenanceDevices = devices.Count(d => d.Status == DeviceStatus.Maintenance),

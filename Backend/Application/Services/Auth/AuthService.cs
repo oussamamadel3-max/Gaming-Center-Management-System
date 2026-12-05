@@ -106,6 +106,9 @@ public class AuthService : IAuthService
 
         if (!succeeded)
             throw new BadRequestException("كلمة المرور الحالية غير صحيحة.");
+
+        // Close every other and current refresh session after a successful password change.
+        await _userAccounts.RevokeAuthenticationSessionsAsync(_currentUser.UserId, cancellationToken);
     }
 
     public async Task<AuthUserDto?> GetCurrentUserAsync(CancellationToken cancellationToken = default)

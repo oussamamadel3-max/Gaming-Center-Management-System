@@ -28,4 +28,27 @@ public class PurchaseRepository : Repository<Purchase>, IPurchaseRepository
                         && p.PurchaseDateTimeUtc <= toUtc)
             .OrderByDescending(p => p.PurchaseDateTimeUtc)
             .ToListAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<(IReadOnlyList<Purchase> Items, int TotalCount)> GetPageByCenterInRangeAsync(
+        Guid centerId,
+        DateTimeOffset fromUtc,
+        DateTimeOffset toUtc,
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        var filtered = DbSet.AsNoTracking()
+            .Where(p => p.CenterId == centerId
+                        && p.PurchaseDateTimeUtc >= fromUtc
+                        && p.PurchaseDateTimeUtc <= toUtc);
+        var total = await filtered.CountAsync(cancellationToken);
+        var items = await filtered
+            .OrderByDescending(p => p.PurchaseDateTimeUtc)
+            .ThenByDescending(p => p.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+        return (items, total);
+    }
 }

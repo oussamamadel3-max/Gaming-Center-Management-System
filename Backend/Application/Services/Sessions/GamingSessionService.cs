@@ -1,3 +1,4 @@
+using Application.Common.Paging;
 using Application.Common.Security;
 using Application.Dtos.Sessions;
 using Application.Exceptions;
@@ -139,24 +140,28 @@ public class GamingSessionService : IGamingSessionService
     /// <summary>
     /// Lists gaming sessions for the current center matching optional device, type, status, and date-range filters.
     /// </summary>
-    public async Task<IReadOnlyList<GamingSessionDto>> ListAsync(
-        SessionFilter? filter = null,
+    /// <inheritdoc />
+    public async Task<PagedResult<GamingSessionDto>> ListAsync(
+        SessionFilter? filter,
+        PageRequest page,
         CancellationToken cancellationToken = default)
     {
         var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         if (filter?.FromUtc is not null && filter.ToUtc is not null && filter.ToUtc < filter.FromUtc)
             throw new BadRequestException("تاريخ النهاية يجب أن يكون بعد أو يساوي تاريخ البداية.");
 
-        var sessions = await _unitOfWork.GamingSessions.ListByCenterAsync(
+        var (sessions, total) = await _unitOfWork.GamingSessions.ListPageByCenterAsync(
             centerId,
             filter?.DeviceId,
             filter?.DeviceType,
             filter?.Status,
             filter?.FromUtc,
             filter?.ToUtc,
+            page.Skip,
+            page.PageSize,
             cancellationToken);
 
-        return sessions.Select(s => MapSession(s, s.Device)).ToList();
+        return PagedResult<GamingSessionDto>.Create(sessions.Select(s => MapSession(s, s.Device)).ToList(), total, page);
     }
 
     private static GamingSessionDto MapSession(GamingSession session, Device? device) => new()

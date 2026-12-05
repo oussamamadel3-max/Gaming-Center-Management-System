@@ -1,6 +1,7 @@
 using API.Attributes;
 using API.Infrastructure;
 using API.Live;
+using Application.Common.Paging;
 using Application.Common.Permissions;
 using Application.Dtos.Sessions;
 using Application.Interfaces.Services;
@@ -28,9 +29,13 @@ public class SessionsController : ControllerBase
     /// </summary>
     [HttpGet]
     [AuthorizePermission(SystemPermissions.Sessions.View)]
-    public async Task<IResult> List([FromQuery] SessionFilter? filter, CancellationToken cancellationToken)
+    public async Task<IResult> List(
+        [FromQuery] SessionFilter? filter,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize,
+        CancellationToken cancellationToken)
     {
-        var data = await _sessions.ListAsync(filter, cancellationToken);
+        var data = await _sessions.ListAsync(filter, PageRequest.Normalize(page, pageSize), cancellationToken);
         return ApiResponse.Success("تم جلب سجل الجلسات.", data);
     }
 

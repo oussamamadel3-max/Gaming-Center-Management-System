@@ -20,6 +20,9 @@ class SalesHistoryUiState {
     this.errorMessage,
     this.isCustomRange = false,
     this.linkFilter = SalesLinkFilter.all,
+    this.page = 1,
+    this.hasNextPage = false,
+    this.isLoadingMore = false,
   })  : fromUtc = fromUtc ?? DateTime.now().toUtc().subtract(const Duration(days: 30)),
         toUtc = toUtc ?? DateTime.now().toUtc();
 
@@ -37,6 +40,9 @@ class SalesHistoryUiState {
   /// the window anchored to "now" on every refresh instead of reusing the
   /// window captured the first time the screen opened (`DEF-13`).
   final bool isCustomRange;
+  final int page;
+  final bool hasNextPage;
+  final bool isLoadingMore;
 
   List<SaleDto> get filtered {
     final q = search.trim().toLowerCase();
@@ -77,6 +83,9 @@ class SalesHistoryUiState {
     bool clearError = false,
     bool? isCustomRange,
     SalesLinkFilter? linkFilter,
+    int? page,
+    bool? hasNextPage,
+    bool? isLoadingMore,
   }) =>
       SalesHistoryUiState(
         isLoading: isLoading ?? this.isLoading,
@@ -88,6 +97,9 @@ class SalesHistoryUiState {
         errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
         isCustomRange: isCustomRange ?? this.isCustomRange,
         linkFilter: linkFilter ?? this.linkFilter,
+        page: page ?? this.page,
+        hasNextPage: hasNextPage ?? this.hasNextPage,
+        isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       );
 }
 
@@ -118,6 +130,7 @@ class SalesHistoryController extends Notifier<SalesHistoryUiState> {
     final result = await ref.read(saleUseCasesProvider).list(
           fromUtc: state.fromUtc,
           toUtc: state.toUtc,
+          page: 1,
         );
 
     switch (result) {
@@ -125,15 +138,45 @@ class SalesHistoryController extends Notifier<SalesHistoryUiState> {
         state = state.copyWith(
           isLoading: false,
           isRefreshing: false,
-          sales: data,
+          sales: data.items,
+          page: data.page,
+          hasNextPage: data.hasNextPage,
+          isLoadingMore: false,
           clearError: true,
         );
       case Failure_(:final failure):
         state = state.copyWith(
           isLoading: false,
           isRefreshing: false,
+          isLoadingMore: false,
           errorMessage: failure.message,
         );
+    }
+  }
+
+  /// Appends the next page. A revision reload calls [load], which replaces page 1.
+  Future<void> loadMore() async {
+    if (!state.hasNextPage || state.isLoadingMore || state.isLoading) return;
+    final from = state.fromUtc;
+    final to = state.toUtc;
+    final next = state.page + 1;
+    state = state.copyWith(isLoadingMore: true, clearError: true);
+    final result = await ref.read(saleUseCasesProvider).list(
+          fromUtc: from,
+          toUtc: to,
+          page: next,
+        );
+    if (state.fromUtc != from || state.toUtc != to) return;
+    switch (result) {
+      case Success(:final data):
+        state = state.copyWith(
+          isLoadingMore: false,
+          sales: [...state.sales, ...data.items],
+          page: data.page,
+          hasNextPage: data.hasNextPage,
+        );
+      case Failure_(:final failure):
+        state = state.copyWith(isLoadingMore: false, errorMessage: failure.message);
     }
   }
 

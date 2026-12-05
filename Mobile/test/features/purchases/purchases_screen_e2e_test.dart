@@ -59,17 +59,24 @@ void main() {
       final backendBody = {
         'success': true,
         'message': 'تم جلب المشتريات.',
-        'data': [
-          {
-            'id': 'a15837f6-3c91-4745-b7df-9c579f22a273',
-            'centerId': '6206e814-b39f-4a0f-833b-1c7bd84a60b4',
-            'itemName': 'Sugar',
-            'category': 5,
-            'totalPaidAmount': 10.00,
-            'purchaseDateTimeUtc': '2026-12-04T18:15:51.615839+00:00',
-            'description': null,
-          },
-        ],
+        'data': {
+          'items': [
+            {
+              'id': 'a15837f6-3c91-4745-b7df-9c579f22a273',
+              'centerId': '6206e814-b39f-4a0f-833b-1c7bd84a60b4',
+              'itemName': 'Sugar',
+              'category': 5,
+              'totalPaidAmount': 10.00,
+              'purchaseDateTimeUtc': '2026-12-04T18:15:51.615839+00:00',
+              'description': null,
+            },
+          ],
+          'page': 1,
+          'pageSize': 20,
+          'totalCount': 1,
+          'totalPages': 1,
+          'hasNextPage': false,
+        },
       };
 
       final dio = Dio(BaseOptions(baseUrl: 'http://fake.local'))
@@ -105,7 +112,17 @@ void main() {
     'Purchases screen resolves the loading spinner to an empty state (DEF-11 regression)',
     (tester) async {
       final dio = Dio(BaseOptions(baseUrl: 'http://fake.local'))
-        ..httpClientAdapter = _FakeAdapter({'success': true, 'data': <Object>[]});
+        ..httpClientAdapter = _FakeAdapter({
+          'success': true,
+          'data': {
+            'items': <Object>[],
+            'page': 1,
+            'pageSize': 20,
+            'totalCount': 0,
+            'totalPages': 0,
+            'hasNextPage': false,
+          },
+        });
 
       await tester.pumpWidget(
         ProviderScope(

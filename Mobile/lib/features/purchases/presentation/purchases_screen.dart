@@ -18,6 +18,9 @@ class PurchasesUiState {
     this.search = '',
     this.errorMessage,
     this.formError,
+    this.page = 1,
+    this.hasNextPage = false,
+    this.isLoadingMore = false,
   });
 
   final bool isLoading;
@@ -25,6 +28,9 @@ class PurchasesUiState {
   final String search;
   final String? errorMessage;
   final String? formError;
+  final int page;
+  final bool hasNextPage;
+  final bool isLoadingMore;
 
   List<PurchaseDto> get filtered {
     final q = search.trim().toLowerCase();
@@ -41,23 +47,65 @@ class PurchasesController extends Notifier<PurchasesUiState> {
   }
 
   Future<void> load() async {
-    state = PurchasesUiState(isLoading: true, search: state.search);
+    final search = state.search;
+    state = PurchasesUiState(isLoading: true, search: search);
     final to = DateTime.now().toUtc();
     final from = to.subtract(const Duration(days: 30));
     final result = await ref
         .read(purchaseUseCasesProvider)
-        .list(fromUtc: from, toUtc: to);
+        .list(fromUtc: from, toUtc: to, page: 1);
     switch (result) {
       case Success(:final data):
         state = PurchasesUiState(
           isLoading: false,
-          items: data,
-          search: state.search,
+          items: data.items,
+          search: search,
+          page: data.page,
+          hasNextPage: data.hasNextPage,
         );
       case Failure_(:final failure):
         state = PurchasesUiState(
           isLoading: false,
-          search: state.search,
+          search: search,
+          errorMessage: failure.message,
+        );
+    }
+  }
+
+  Future<void> loadMore() async {
+    if (!state.hasNextPage || state.isLoadingMore || state.isLoading) return;
+    final previous = state;
+    state = PurchasesUiState(
+      isLoading: false,
+      items: previous.items,
+      search: previous.search,
+      page: previous.page,
+      hasNextPage: previous.hasNextPage,
+      isLoadingMore: true,
+    );
+    final to = DateTime.now().toUtc();
+    final from = to.subtract(const Duration(days: 30));
+    final result = await ref.read(purchaseUseCasesProvider).list(
+          fromUtc: from,
+          toUtc: to,
+          page: previous.page + 1,
+        );
+    switch (result) {
+      case Success(:final data):
+        state = PurchasesUiState(
+          isLoading: false,
+          items: [...previous.items, ...data.items],
+          search: previous.search,
+          page: data.page,
+          hasNextPage: data.hasNextPage,
+        );
+      case Failure_(:final failure):
+        state = PurchasesUiState(
+          isLoading: false,
+          items: previous.items,
+          search: previous.search,
+          page: previous.page,
+          hasNextPage: previous.hasNextPage,
           errorMessage: failure.message,
         );
     }
@@ -67,6 +115,8 @@ class PurchasesController extends Notifier<PurchasesUiState> {
     isLoading: false,
     items: state.items,
     search: v,
+    page: state.page,
+    hasNextPage: state.hasNextPage,
   );
 
   Future<bool> create({
@@ -80,6 +130,8 @@ class PurchasesController extends Notifier<PurchasesUiState> {
         isLoading: false,
         items: state.items,
         search: state.search,
+        page: state.page,
+        hasNextPage: state.hasNextPage,
         formError: 'اسم المادة إلزامي',
       );
       return false;
@@ -89,6 +141,8 @@ class PurchasesController extends Notifier<PurchasesUiState> {
         isLoading: false,
         items: state.items,
         search: state.search,
+        page: state.page,
+        hasNextPage: state.hasNextPage,
         formError: 'المبلغ يجب أن يكون أكبر من صفر',
       );
       return false;
@@ -115,6 +169,8 @@ class PurchasesController extends Notifier<PurchasesUiState> {
           isLoading: false,
           items: state.items,
           search: state.search,
+          page: state.page,
+          hasNextPage: state.hasNextPage,
           formError: msg,
         );
         return false;
@@ -282,6 +338,14 @@ class PurchasesScreen extends ConsumerWidget {
                   )
                 : RefreshIndicator(
                     onRefresh: controller.load,
+                    child: NotificationListener<ScrollNotification>(
+                    onNotification: (notification) {
+                      if (notification.metrics.axis == Axis.vertical &&
+                          notification.metrics.maxScrollExtent - notification.metrics.pixels <= 240) {
+                        controller.loadMore();
+                      }
+                      return false;
+                    },
                     child: ListView.separated(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 96),
                       itemCount: state.filtered.length,
@@ -305,6 +369,7 @@ class PurchasesScreen extends ConsumerWidget {
                           ),
                         );
                       },
+                    ),
                     ),
                   ),
           ),

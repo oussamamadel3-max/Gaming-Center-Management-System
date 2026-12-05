@@ -1,6 +1,7 @@
 using API.Attributes;
 using API.Infrastructure;
 using API.Live;
+using Application.Common.Paging;
 using Application.Common.Permissions;
 using Application.Dtos.Purchases;
 using Application.Interfaces.Services;
@@ -49,12 +50,15 @@ public class PurchasesController : ControllerBase
 
     [HttpGet]
     [AuthorizePermission(SystemPermissions.Purchases.View)]
+    /// <summary>Returns one page of purchases for the current center.</summary>
     public async Task<IResult> List(
         [FromQuery] DateTimeOffset? fromUtc,
         [FromQuery] DateTimeOffset? toUtc,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize,
         CancellationToken cancellationToken)
     {
-        var data = await _purchases.ListAsync(fromUtc, toUtc, cancellationToken);
+        var data = await _purchases.ListAsync(fromUtc, toUtc, PageRequest.Normalize(page, pageSize), cancellationToken);
         return ApiResponse.Success("تم جلب المشتريات.", data);
     }
 

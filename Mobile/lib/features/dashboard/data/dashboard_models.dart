@@ -115,21 +115,28 @@ class DashboardQuery {
     };
   }
 
+  /// Matches server `Store:TimeZoneId` = Asia/Damascus (Syria, permanently UTC+3, all centers).
+  static const Duration storeUtcOffset = Duration(hours: 3);
+
   static DashboardQuery forPeriod(DashboardPeriod period, {DateTime? now}) {
-    final n = (now ?? DateTime.now()).toUtc();
-    final startOfToday = DateTime.utc(n.year, n.month, n.day);
+    final utcNow = (now ?? DateTime.now()).toUtc();
+    // Week/month bounds follow the shared store calendar, not UTC midnight.
+    final local = utcNow.add(storeUtcOffset);
+    final startOfTodayUtc = DateTime.utc(local.year, local.month, local.day)
+        .subtract(storeUtcOffset);
     switch (period) {
       case DashboardPeriod.today:
+        // Empty query: the API applies StartOfStoreDayUtc for every center.
         return const DashboardQuery();
       case DashboardPeriod.week:
         return DashboardQuery(
-          fromUtc: startOfToday.subtract(const Duration(days: 6)),
-          toUtc: n,
+          fromUtc: startOfTodayUtc.subtract(const Duration(days: 6)),
+          toUtc: utcNow,
         );
       case DashboardPeriod.month:
         return DashboardQuery(
-          fromUtc: DateTime.utc(n.year, n.month, 1),
-          toUtc: n,
+          fromUtc: DateTime.utc(local.year, local.month, 1).subtract(storeUtcOffset),
+          toUtc: utcNow,
         );
       case DashboardPeriod.custom:
         return const DashboardQuery();

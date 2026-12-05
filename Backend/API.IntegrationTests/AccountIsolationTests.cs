@@ -100,7 +100,7 @@ public class AccountIsolationTests
         Assert.Equal(HttpStatusCode.OK, list.StatusCode);
         using var document = JsonDocument.Parse(await list.Content.ReadAsStringAsync());
         var allowed = new HashSet<string>(StringComparer.Ordinal) { "userId", "userName", "email", "subscriptionEndUtc" };
-        foreach (var item in document.RootElement.GetProperty("data").EnumerateArray())
+        foreach (var item in document.RootElement.GetProperty("data").GetProperty("items").EnumerateArray())
         {
             foreach (var property in item.EnumerateObject())
                 Assert.Contains(property.Name, allowed);

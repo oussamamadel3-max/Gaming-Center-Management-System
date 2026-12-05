@@ -151,6 +151,31 @@ public class AuthServiceTests
         store.Verify(s => s.RevokeAuthenticationSessionsAsync("u1", It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Fact]
+    public async Task ChangePasswordAsync_Success_RevokesAllSessions()
+    {
+        var user = new User { Id = "u1", UserName = "owner1", IsActive = true, CenterId = Guid.NewGuid() };
+        var store = new Mock<IUserAccountStore>();
+        store.Setup(s => s.FindByIdAsync("u1", It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        store.Setup(s => s.ChangePasswordAsync(user, "Old!Pass1", "New!Pass1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync((true, Array.Empty<string>()));
+
+        var currentUser = new Mock<ICurrentUser>();
+        currentUser.SetupGet(c => c.UserId).Returns("u1");
+        currentUser.SetupGet(c => c.IsServiceProvider).Returns(false);
+        currentUser.SetupGet(c => c.CenterId).Returns(user.CenterId);
+
+        var svc = new AuthService(store.Object, Mock.Of<ITokenService>(), currentUser.Object, DefaultSessionOptions(), OpenCenters());
+        await svc.ChangePasswordAsync(new ChangePasswordRequest
+        {
+            CurrentPassword = "Old!Pass1",
+            NewPassword = "New!Pass1",
+            ConfirmPassword = "New!Pass1"
+        });
+
+        store.Verify(s => s.RevokeAuthenticationSessionsAsync("u1", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     private static IUnitOfWork OpenCenters()
     {
         var centers = new Mock<ICenterRepository>();

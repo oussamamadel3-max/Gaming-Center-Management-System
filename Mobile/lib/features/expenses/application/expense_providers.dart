@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/result/result.dart';
 import '../../../core/network/network_providers.dart';
+import '../../../core/network/paged_list.dart';
 import '../../../shared/gaming_formatters.dart';
 import '../data/expense_models.dart';
 import '../data/expense_remote_data_source.dart';
@@ -23,11 +24,19 @@ class ExpenseUseCases {
   final Ref _ref;
   ExpenseRepository get _repo => _ref.read(expenseRepositoryProvider);
 
-  Future<Result<List<ExpenseDto>>> list({
+  Future<Result<PagedList<ExpenseDto>>> list({
     DateTime? fromUtc,
     DateTime? toUtc,
     ExpenseCategory? category,
-  }) => _repo.list(fromUtc: fromUtc, toUtc: toUtc, category: category);
+    int page = 1,
+    int pageSize = 20,
+  }) => _repo.list(
+    fromUtc: fromUtc,
+    toUtc: toUtc,
+    category: category,
+    page: page,
+    pageSize: pageSize,
+  );
 
   Future<Result<ExpenseDto>> create({
     required ExpenseCategory category,

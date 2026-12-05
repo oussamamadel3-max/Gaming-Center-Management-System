@@ -1,26 +1,29 @@
 import '../../../config/gaming_center_endpoints.dart';
 import '../../../core/errors/result/result.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/paged_list.dart';
 import '../../../core/network/idempotency_key.dart';
 import 'sale_models.dart';
 
 class SaleRemoteDataSource extends ApiClient {
   SaleRemoteDataSource(super.dio);
 
-  Future<Result<List<SaleDto>>> list({DateTime? fromUtc, DateTime? toUtc}) {
-    final q = <String, dynamic>{};
+  Future<Result<PagedList<SaleDto>>> list({
+    DateTime? fromUtc,
+    DateTime? toUtc,
+    int page = 1,
+    int pageSize = 20,
+  }) {
+    final q = <String, dynamic>{
+      'page': page,
+      'pageSize': pageSize,
+    };
     if (fromUtc != null) q['fromUtc'] = fromUtc.toUtc().toIso8601String();
     if (toUtc != null) q['toUtc'] = toUtc.toUtc().toIso8601String();
-    return get<List<SaleDto>>(
+    return get<PagedList<SaleDto>>(
       GamingCenterEndpoints.sales,
       queryParameters: q,
-      parser: (json) {
-        final list = json is List ? json : const [];
-        return list
-            .whereType<Map>()
-            .map((e) => SaleDto.fromJson(e.cast<String, dynamic>()))
-            .toList();
-      },
+      parser: (json) => PagedList.parse(json, SaleDto.fromJson),
     );
   }
 

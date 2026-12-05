@@ -1,9 +1,15 @@
 import '../../../core/errors/result/result.dart';
+import '../../../core/network/paged_list.dart';
 import 'sale_models.dart';
 import 'sale_remote_data_source.dart';
 
 abstract interface class SaleRepository {
-  Future<Result<List<SaleDto>>> list({DateTime? fromUtc, DateTime? toUtc});
+  Future<Result<PagedList<SaleDto>>> list({
+    DateTime? fromUtc,
+    DateTime? toUtc,
+    int page = 1,
+    int pageSize = 20,
+  });
   Future<Result<SaleDto>> getById(String id);
   Future<Result<SaleDto>> create(CreateSaleRequest request);
   Future<Result<List<ItemSuggestionDto>>> suggest(String prefix);
@@ -15,8 +21,13 @@ class SaleRepositoryImpl implements SaleRepository {
   final SaleRemoteDataSource _remote;
 
   @override
-  Future<Result<List<SaleDto>>> list({DateTime? fromUtc, DateTime? toUtc}) =>
-      _remote.list(fromUtc: fromUtc, toUtc: toUtc);
+  Future<Result<PagedList<SaleDto>>> list({
+    DateTime? fromUtc,
+    DateTime? toUtc,
+    int page = 1,
+    int pageSize = 20,
+  }) =>
+      _remote.list(fromUtc: fromUtc, toUtc: toUtc, page: page, pageSize: pageSize);
 
   @override
   Future<Result<SaleDto>> getById(String id) => _remote.getById(id);

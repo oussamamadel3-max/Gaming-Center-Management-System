@@ -1,4 +1,5 @@
 using Application.Common.Security;
+using Application.Common.Paging;
 using Application.Dtos.Purchases;
 using Application.Exceptions;
 using Application.Interfaces.Repositories;
@@ -51,12 +52,13 @@ public class PurchaseService : IPurchaseService
         return purchase.Adapt<PurchaseDto>();
     }
 
-    public async Task<IReadOnlyList<PurchaseDto>> ListAsync(DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, CancellationToken cancellationToken = default)
+    /// <inheritdoc />
+    public async Task<PagedResult<PurchaseDto>> ListAsync(DateTimeOffset? fromUtc, DateTimeOffset? toUtc, PageRequest page, CancellationToken cancellationToken = default)
     {
         var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var from = fromUtc ?? DateTimeOffset.UtcNow.AddDays(-30);
         var to = toUtc ?? DateTimeOffset.UtcNow;
-        var items = await _unitOfWork.Purchases.GetByCenterInRangeAsync(centerId, from, to, cancellationToken);
-        return items.Select(p => p.Adapt<PurchaseDto>()).ToList();
+        var (items, total) = await _unitOfWork.Purchases.GetPageByCenterInRangeAsync(centerId, from, to, page.Skip, page.PageSize, cancellationToken);
+        return PagedResult<PurchaseDto>.Create(items.Select(p => p.Adapt<PurchaseDto>()).ToList(), total, page);
     }
 }

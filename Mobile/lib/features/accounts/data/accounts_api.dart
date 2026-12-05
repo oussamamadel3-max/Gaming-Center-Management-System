@@ -2,6 +2,7 @@ import '../../../config/gaming_center_endpoints.dart';
 import '../../../core/errors/result/result.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/idempotency_key.dart';
+import '../../../core/network/paged_list.dart';
 
 class AccountListItem {
   const AccountListItem({
@@ -71,16 +72,11 @@ DateTime? _date(Object? raw) {
 class AccountsRemoteDataSource extends ApiClient {
   AccountsRemoteDataSource(super.dio);
 
-  Future<Result<List<AccountListItem>>> list() {
-    return get<List<AccountListItem>>(
+  Future<Result<PagedList<AccountListItem>>> list({int page = 1, int pageSize = 20}) {
+    return get<PagedList<AccountListItem>>(
       GamingCenterEndpoints.accounts,
-      parser: (json) {
-        final rows = json as List? ?? const [];
-        return [
-          for (final row in rows)
-            AccountListItem.fromJson((row as Map).cast<String, dynamic>()),
-        ];
-      },
+      queryParameters: {'page': page, 'pageSize': pageSize},
+      parser: (json) => PagedList.parse(json, AccountListItem.fromJson),
     );
   }
 

@@ -21,6 +21,7 @@ public static class InfrastructureServiceRegistration
     {
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<SessionSecurityOptions>(configuration.GetSection(SessionSecurityOptions.SectionName));
+        services.Configure<StoreCalendarOptions>(configuration.GetSection(StoreCalendarOptions.SectionName));
 
         services.AddScoped<AuditInterceptor>();
 

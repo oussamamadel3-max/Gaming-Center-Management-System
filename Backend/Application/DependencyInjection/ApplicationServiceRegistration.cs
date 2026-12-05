@@ -1,4 +1,5 @@
 using Application.Common.Security;
+using Application.Common.Time;
 using Application.Interfaces.Services;
 using Application.Mappings;
 using Application.Services.Idempotency;
@@ -28,6 +29,7 @@ public static class ApplicationServiceRegistration
         services.AddValidatorsFromAssembly(typeof(ApplicationServiceRegistration).Assembly);
 
         services.AddScoped<CenterScopeGate>();
+        services.AddSingleton<IStoreClock, StoreClock>();
 
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IDeviceService, DeviceService>();

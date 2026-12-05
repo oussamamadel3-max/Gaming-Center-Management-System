@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/result/result.dart';
 import '../../../core/network/network_providers.dart';
+import '../../../core/network/paged_list.dart';
 import '../data/sale_models.dart';
 import '../data/sale_remote_data_source.dart';
 import '../data/sale_repository.dart';
@@ -21,8 +22,13 @@ class SaleUseCases {
   final Ref _ref;
   SaleRepository get _repo => _ref.read(saleRepositoryProvider);
 
-  Future<Result<List<SaleDto>>> list({DateTime? fromUtc, DateTime? toUtc}) =>
-      _repo.list(fromUtc: fromUtc, toUtc: toUtc);
+  Future<Result<PagedList<SaleDto>>> list({
+    DateTime? fromUtc,
+    DateTime? toUtc,
+    int page = 1,
+    int pageSize = 20,
+  }) =>
+      _repo.list(fromUtc: fromUtc, toUtc: toUtc, page: page, pageSize: pageSize);
 
   Future<Result<SaleDto>> getById(String id) => _repo.getById(id);
 

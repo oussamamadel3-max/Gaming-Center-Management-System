@@ -1,4 +1,5 @@
 import '../../../core/errors/result/result.dart';
+import '../../../core/network/paged_list.dart';
 import 'device_models.dart';
 import 'device_remote_data_source.dart';
 
@@ -19,7 +20,11 @@ abstract interface class DeviceRepository {
 
   Future<Result<List<ActiveSessionDto>>> listActiveSessions();
 
-  Future<Result<List<DeviceSessionDto>>> listSessionsForDevice(String deviceId);
+  Future<Result<PagedList<DeviceSessionDto>>> listSessionsForDevice(
+    String deviceId, {
+    int page = 1,
+    int pageSize = 20,
+  });
 }
 
 class DeviceRepositoryImpl implements DeviceRepository {
@@ -54,7 +59,9 @@ class DeviceRepositoryImpl implements DeviceRepository {
       _remote.listActiveSessions();
 
   @override
-  Future<Result<List<DeviceSessionDto>>> listSessionsForDevice(
-    String deviceId,
-  ) => _remote.listSessionsForDevice(deviceId);
+  Future<Result<PagedList<DeviceSessionDto>>> listSessionsForDevice(
+    String deviceId, {
+    int page = 1,
+    int pageSize = 20,
+  }) => _remote.listSessionsForDevice(deviceId, page: page, pageSize: pageSize);
 }

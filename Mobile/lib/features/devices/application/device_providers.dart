@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/result/result.dart';
 import '../../../core/network/network_providers.dart';
+import '../../../core/network/paged_list.dart';
 import '../data/device_models.dart';
 import '../data/device_remote_data_source.dart';
 import '../data/device_repository.dart';
@@ -42,8 +43,11 @@ class DeviceUseCases {
   Future<Result<List<ActiveSessionDto>>> listActiveSessions() =>
       _repo.listActiveSessions();
 
-  Future<Result<List<DeviceSessionDto>>> listSessionsForDevice(String deviceId) =>
-      _repo.listSessionsForDevice(deviceId);
+  Future<Result<PagedList<DeviceSessionDto>>> listSessionsForDevice(
+    String deviceId, {
+    int page = 1,
+    int pageSize = 20,
+  }) => _repo.listSessionsForDevice(deviceId, page: page, pageSize: pageSize);
 }
 
 final deviceUseCasesProvider = Provider<DeviceUseCases>(

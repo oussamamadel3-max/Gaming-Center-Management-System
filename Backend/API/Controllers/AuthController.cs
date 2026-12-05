@@ -4,6 +4,7 @@ using Application.Dtos.Auth;
 using Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace API.Controllers;
 
@@ -26,6 +27,7 @@ public class AuthController : ControllerBase
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting("auth")]
     [HttpPost("login")]
     public async Task<IResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
@@ -35,6 +37,7 @@ public class AuthController : ControllerBase
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting("auth")]
     [HttpPost("refresh")]
     public async Task<IResult> Refresh([FromBody] RefreshRequest? request, CancellationToken cancellationToken)
     {
@@ -71,6 +74,7 @@ public class AuthController : ControllerBase
     /// Center-owner password change. Does not require an active subscription.
     /// </summary>
     [Authorize]
+    [EnableRateLimiting("auth")]
     [HttpPost("change-password")]
     public async Task<IResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken)
     {

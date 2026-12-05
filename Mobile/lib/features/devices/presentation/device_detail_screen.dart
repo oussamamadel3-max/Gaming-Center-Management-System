@@ -262,6 +262,8 @@ class DeviceDetailScreen extends ConsumerWidget {
                     size: MyEmptySize.sm,
                   )
                 else
+                  Column(
+                    children: [
                   ...state.sessions.map(
                     (s) => Padding(
                       padding: const EdgeInsets.only(bottom: 8),
@@ -290,6 +292,17 @@ class DeviceDetailScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
+                  ),
+                  if (state.hasMoreSessions)
+                    TextButton(
+                      onPressed: state.isLoadingMoreSessions
+                          ? null
+                          : () => ref
+                                .read(deviceDetailControllerProvider(device.id).notifier)
+                                .loadMoreSessions(),
+                      child: Text(state.isLoadingMoreSessions ? 'جار التحميل' : 'عرض المزيد'),
+                    ),
+                    ],
                   ),
               ],
             ),

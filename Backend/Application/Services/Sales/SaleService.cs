@@ -1,3 +1,4 @@
+using Application.Common.Paging;
 using Application.Common.Security;
 using Application.Dtos.Sales;
 using Application.Exceptions;
@@ -88,13 +89,14 @@ public class SaleService : ISaleService
         return MapSale(sale);
     }
 
-    public async Task<IReadOnlyList<SaleDto>> ListAsync(DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, CancellationToken cancellationToken = default)
+    /// <inheritdoc />
+    public async Task<PagedResult<SaleDto>> ListAsync(DateTimeOffset? fromUtc, DateTimeOffset? toUtc, PageRequest page, CancellationToken cancellationToken = default)
     {
         var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var from = fromUtc ?? DateTimeOffset.UtcNow.AddDays(-30);
         var to = toUtc ?? DateTimeOffset.UtcNow;
-        var sales = await _unitOfWork.Sales.GetByCenterInRangeAsync(centerId, from, to, cancellationToken);
-        return sales.Select(MapSale).ToList();
+        var (sales, total) = await _unitOfWork.Sales.GetPageByCenterInRangeAsync(centerId, from, to, page.Skip, page.PageSize, cancellationToken);
+        return PagedResult<SaleDto>.Create(sales.Select(MapSale).ToList(), total, page);
     }
 
     public async Task<IReadOnlyList<ItemSuggestionDto>> SuggestItemsAsync(string prefix, CancellationToken cancellationToken = default)

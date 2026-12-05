@@ -1,3 +1,4 @@
+using Application.Common.Paging;
 using Application.Common.Security;
 using Application.Dtos.Accounts;
 using Application.Exceptions;
@@ -85,16 +86,18 @@ public class AccountService : IAccountService
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<AccountListItemDto>> ListAsync(CancellationToken cancellationToken = default)
+    /// <inheritdoc />
+    public async Task<PagedResult<AccountListItemDto>> ListAsync(PageRequest page, CancellationToken cancellationToken = default)
     {
-        var rows = await _userAccounts.ListCustomersAsync(cancellationToken);
-        return rows.Select(row => new AccountListItemDto
+        var (rows, total) = await _userAccounts.ListCustomersPageAsync(page.Skip, page.PageSize, cancellationToken);
+        var items = rows.Select(row => new AccountListItemDto
         {
             UserId = row.UserId,
             UserName = row.UserName,
             Email = row.Email,
             SubscriptionEndUtc = row.SubscriptionEndUtc
         }).ToList();
+        return PagedResult<AccountListItemDto>.Create(items, total, page);
     }
 
     /// <inheritdoc />

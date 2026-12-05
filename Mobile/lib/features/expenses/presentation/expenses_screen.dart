@@ -18,6 +18,9 @@ class ExpensesUiState {
     this.categoryFilter,
     this.errorMessage,
     this.formError,
+    this.page = 1,
+    this.hasNextPage = false,
+    this.isLoadingMore = false,
   });
 
   final bool isLoading;
@@ -25,6 +28,9 @@ class ExpensesUiState {
   final ExpenseCategory? categoryFilter;
   final String? errorMessage;
   final String? formError;
+  final int page;
+  final bool hasNextPage;
+  final bool isLoadingMore;
 }
 
 class ExpensesController extends Notifier<ExpensesUiState> {
@@ -35,30 +41,69 @@ class ExpensesController extends Notifier<ExpensesUiState> {
   }
 
   Future<void> load() async {
-    state = ExpensesUiState(
-      isLoading: true,
-      categoryFilter: state.categoryFilter,
-    );
+    final category = state.categoryFilter;
+    state = ExpensesUiState(isLoading: true, categoryFilter: category);
     final to = DateTime.now().toUtc();
     final from = to.subtract(const Duration(days: 30));
-    final result = await ref
-        .read(expenseUseCasesProvider)
-        .list(
+    final result = await ref.read(expenseUseCasesProvider).list(
           fromUtc: from,
           toUtc: to,
-          category: state.categoryFilter,
+          category: category,
+          page: 1,
         );
     switch (result) {
       case Success(:final data):
         state = ExpensesUiState(
           isLoading: false,
-          items: data,
-          categoryFilter: state.categoryFilter,
+          items: data.items,
+          categoryFilter: category,
+          page: data.page,
+          hasNextPage: data.hasNextPage,
         );
       case Failure_(:final failure):
         state = ExpensesUiState(
           isLoading: false,
-          categoryFilter: state.categoryFilter,
+          categoryFilter: category,
+          errorMessage: failure.message,
+        );
+    }
+  }
+
+  Future<void> loadMore() async {
+    if (!state.hasNextPage || state.isLoadingMore || state.isLoading) return;
+    final previous = state;
+    state = ExpensesUiState(
+      isLoading: false,
+      items: previous.items,
+      categoryFilter: previous.categoryFilter,
+      page: previous.page,
+      hasNextPage: previous.hasNextPage,
+      isLoadingMore: true,
+    );
+    final to = DateTime.now().toUtc();
+    final from = to.subtract(const Duration(days: 30));
+    final result = await ref.read(expenseUseCasesProvider).list(
+          fromUtc: from,
+          toUtc: to,
+          category: previous.categoryFilter,
+          page: previous.page + 1,
+        );
+    switch (result) {
+      case Success(:final data):
+        state = ExpensesUiState(
+          isLoading: false,
+          items: [...previous.items, ...data.items],
+          categoryFilter: previous.categoryFilter,
+          page: data.page,
+          hasNextPage: data.hasNextPage,
+        );
+      case Failure_(:final failure):
+        state = ExpensesUiState(
+          isLoading: false,
+          items: previous.items,
+          categoryFilter: previous.categoryFilter,
+          page: previous.page,
+          hasNextPage: previous.hasNextPage,
           errorMessage: failure.message,
         );
     }
@@ -79,6 +124,8 @@ class ExpensesController extends Notifier<ExpensesUiState> {
         isLoading: false,
         items: state.items,
         categoryFilter: state.categoryFilter,
+        page: state.page,
+        hasNextPage: state.hasNextPage,
         formError: 'المبلغ يجب أن يكون أكبر من صفر',
       );
       return false;
@@ -104,6 +151,8 @@ class ExpensesController extends Notifier<ExpensesUiState> {
           isLoading: false,
           items: state.items,
           categoryFilter: state.categoryFilter,
+          page: state.page,
+          hasNextPage: state.hasNextPage,
           formError: msg,
         );
         return false;
@@ -278,6 +327,14 @@ class ExpensesScreen extends ConsumerWidget {
                   )
                 : RefreshIndicator(
                     onRefresh: controller.load,
+                    child: NotificationListener<ScrollNotification>(
+                    onNotification: (notification) {
+                      if (notification.metrics.axis == Axis.vertical &&
+                          notification.metrics.maxScrollExtent - notification.metrics.pixels <= 240) {
+                        controller.loadMore();
+                      }
+                      return false;
+                    },
                     child: ListView.separated(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 96),
                       itemCount: state.items.length,
@@ -301,6 +358,7 @@ class ExpensesScreen extends ConsumerWidget {
                           ),
                         );
                       },
+                    ),
                     ),
                   ),
           ),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/failures/failure.dart';
 import '../../../core/errors/result/result.dart';
+import '../../../core/network/paged_list.dart';
 import '../../../core/sync/data_revision.dart';
 import '../application/device_providers.dart';
 
@@ -12,6 +13,9 @@ class DeviceDetailUiState {
     this.device,
     this.activeSession,
     this.sessions = const [],
+    this.sessionPage = 1,
+    this.hasMoreSessions = false,
+    this.isLoadingMoreSessions = false,
     this.errorMessage,
     this.actionError,
   });
@@ -21,6 +25,9 @@ class DeviceDetailUiState {
   final DeviceDto? device;
   final ActiveSessionDto? activeSession;
   final List<DeviceSessionDto> sessions;
+  final int sessionPage;
+  final bool hasMoreSessions;
+  final bool isLoadingMoreSessions;
   final String? errorMessage;
   final String? actionError;
 
@@ -35,6 +42,9 @@ class DeviceDetailUiState {
     ActiveSessionDto? activeSession,
     bool clearActiveSession = false,
     List<DeviceSessionDto>? sessions,
+    int? sessionPage,
+    bool? hasMoreSessions,
+    bool? isLoadingMoreSessions,
     String? errorMessage,
     bool clearError = false,
     String? actionError,
@@ -48,6 +58,9 @@ class DeviceDetailUiState {
           ? null
           : (activeSession ?? this.activeSession),
       sessions: sessions ?? this.sessions,
+      sessionPage: sessionPage ?? this.sessionPage,
+      hasMoreSessions: hasMoreSessions ?? this.hasMoreSessions,
+      isLoadingMoreSessions: isLoadingMoreSessions ?? this.isLoadingMoreSessions,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       actionError: clearActionError
           ? null
@@ -93,18 +106,42 @@ class DeviceDetailController
       }
     }
 
-    final sessions = sessionsResult is Success<List<DeviceSessionDto>>
+    final page = sessionsResult is Success<PagedList<DeviceSessionDto>>
         ? sessionsResult.data
-        : const <DeviceSessionDto>[];
+        : null;
 
     state = state.copyWith(
       isLoading: false,
       device: device,
       activeSession: active,
       clearActiveSession: active == null,
-      sessions: sessions,
+      sessions: page?.items ?? const <DeviceSessionDto>[],
+      sessionPage: page?.page ?? 1,
+      hasMoreSessions: page?.hasNextPage ?? false,
+      isLoadingMoreSessions: false,
       clearError: true,
     );
+  }
+
+  /// Appends the next page of this device's sessions.
+  Future<void> loadMoreSessions() async {
+    if (!state.hasMoreSessions || state.isLoadingMoreSessions || state.isLoading) return;
+    state = state.copyWith(isLoadingMoreSessions: true);
+    final result = await ref.read(deviceUseCasesProvider).listSessionsForDevice(
+          deviceId,
+          page: state.sessionPage + 1,
+        );
+    switch (result) {
+      case Success(:final data):
+        state = state.copyWith(
+          isLoadingMoreSessions: false,
+          sessions: [...state.sessions, ...data.items],
+          sessionPage: data.page,
+          hasMoreSessions: data.hasNextPage,
+        );
+      case Failure_():
+        state = state.copyWith(isLoadingMoreSessions: false);
+    }
   }
 
   Future<bool> updateDevice({

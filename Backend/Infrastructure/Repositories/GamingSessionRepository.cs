@@ -61,27 +61,55 @@ public class GamingSessionRepository : Repository<GamingSession>, IGamingSession
         DateTimeOffset? toUtc = null,
         CancellationToken cancellationToken = default)
     {
-        var query = DbSet.AsNoTracking()
+        return await ApplyListFilter(centerId, deviceId, deviceType, status, fromUtc, toUtc)
             .Include(s => s.Device)
-            .Where(s => s.CenterId == centerId);
-
-        if (deviceId.HasValue)
-            query = query.Where(s => s.DeviceId == deviceId.Value);
-
-        if (deviceType.HasValue)
-            query = query.Where(s => s.Device != null && s.Device.DeviceType == deviceType.Value);
-
-        if (status.HasValue)
-            query = query.Where(s => s.Status == status.Value);
-
-        if (fromUtc.HasValue)
-            query = query.Where(s => s.StartTimeUtc >= fromUtc.Value);
-
-        if (toUtc.HasValue)
-            query = query.Where(s => s.StartTimeUtc <= toUtc.Value);
-
-        return await query
             .OrderByDescending(s => s.StartTimeUtc)
             .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<(IReadOnlyList<GamingSession> Items, int TotalCount)> ListPageByCenterAsync(
+        Guid centerId,
+        Guid? deviceId,
+        DeviceType? deviceType,
+        SessionStatus? status,
+        DateTimeOffset? fromUtc,
+        DateTimeOffset? toUtc,
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        var filtered = ApplyListFilter(centerId, deviceId, deviceType, status, fromUtc, toUtc);
+        var total = await filtered.CountAsync(cancellationToken);
+        var items = await filtered
+            .OrderByDescending(s => s.StartTimeUtc)
+            .ThenByDescending(s => s.Id)
+            .Skip(skip)
+            .Take(take)
+            .Include(s => s.Device)
+            .ToListAsync(cancellationToken);
+        return (items, total);
+    }
+
+    private IQueryable<GamingSession> ApplyListFilter(
+        Guid centerId,
+        Guid? deviceId,
+        DeviceType? deviceType,
+        SessionStatus? status,
+        DateTimeOffset? fromUtc,
+        DateTimeOffset? toUtc)
+    {
+        var query = DbSet.AsNoTracking().Where(s => s.CenterId == centerId);
+        if (deviceId.HasValue)
+            query = query.Where(s => s.DeviceId == deviceId.Value);
+        if (deviceType.HasValue)
+            query = query.Where(s => s.Device != null && s.Device.DeviceType == deviceType.Value);
+        if (status.HasValue)
+            query = query.Where(s => s.Status == status.Value);
+        if (fromUtc.HasValue)
+            query = query.Where(s => s.StartTimeUtc >= fromUtc.Value);
+        if (toUtc.HasValue)
+            query = query.Where(s => s.StartTimeUtc <= toUtc.Value);
+        return query;
     }
 }

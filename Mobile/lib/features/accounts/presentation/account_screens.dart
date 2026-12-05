@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../config/gaming_routes.dart';
 import '../../../core/errors/result/result.dart';
+import '../../../core/network/paged_list.dart';
 import '../../../core/network/network_providers.dart';
 import '../../../core/sync/data_revision.dart';
 import '../../../shared/design/gaming_design.dart';
@@ -63,6 +64,9 @@ class _AccountsListScreenState extends ConsumerState<AccountsListScreen> {
   List<AccountListItem> _items = const [];
   String? _error;
   bool _loading = true;
+  bool _loadingMore = false;
+  int _page = 1;
+  bool _hasNextPage = false;
 
   @override
   void initState() {
@@ -74,15 +78,34 @@ class _AccountsListScreenState extends ConsumerState<AccountsListScreen> {
     setState(() {
       _loading = true;
       _error = null;
+      _page = 1;
+      _hasNextPage = false;
     });
-    final result = await ref.read(accountsApiProvider).list();
+    final result = await ref.read(accountsApiProvider).list(page: 1);
     if (!mounted) return;
     setState(() {
       _loading = false;
-      if (result is Success<List<AccountListItem>>) {
-        _items = result.data;
+      if (result is Success<PagedList<AccountListItem>>) {
+        _items = result.data.items;
+        _page = result.data.page;
+        _hasNextPage = result.data.hasNextPage;
       } else {
-        _error = (result as Failure_<List<AccountListItem>>).failure.message;
+        _error = (result as Failure_<PagedList<AccountListItem>>).failure.message;
+      }
+    });
+  }
+
+  Future<void> _loadMore() async {
+    if (!_hasNextPage || _loadingMore || _loading) return;
+    setState(() => _loadingMore = true);
+    final result = await ref.read(accountsApiProvider).list(page: _page + 1);
+    if (!mounted) return;
+    setState(() {
+      _loadingMore = false;
+      if (result is Success<PagedList<AccountListItem>>) {
+        _items = [..._items, ...result.data.items];
+        _page = result.data.page;
+        _hasNextPage = result.data.hasNextPage;
       }
     });
   }
@@ -109,6 +132,14 @@ class _AccountsListScreenState extends ConsumerState<AccountsListScreen> {
               ? Center(child: Text(_error!, style: gcText()))
               : RefreshIndicator(
                   onRefresh: _load,
+                  child: NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    if (notification.metrics.axis == Axis.vertical &&
+                        notification.metrics.maxScrollExtent - notification.metrics.pixels <= 240) {
+                      _loadMore();
+                    }
+                    return false;
+                  },
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
                     children: [
@@ -138,6 +169,7 @@ class _AccountsListScreenState extends ConsumerState<AccountsListScreen> {
                           ),
                         ),
                     ],
+                  ),
                   ),
                 ),
         ),
