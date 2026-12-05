@@ -32,4 +32,20 @@ class AuthRemoteDataSource extends ApiClient {
       ),
     );
   }
+
+  Future<Result<void>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+    required String confirmPassword,
+  }) {
+    return post<void>(
+      GamingCenterEndpoints.authChangePassword,
+      data: {
+        'currentPassword': currentPassword,
+        'newPassword': newPassword,
+        'confirmPassword': confirmPassword,
+      },
+      parser: (_) {},
+    );
+  }
 }

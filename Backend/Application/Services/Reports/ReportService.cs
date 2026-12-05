@@ -24,7 +24,7 @@ public class ReportService : IReportService
     public async Task<SessionReportDto> GetSessionReportAsync(DateRangeRequest request, CancellationToken cancellationToken = default)
     {
         EnsureRange(request);
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var sessions = await _unitOfWork.GamingSessions.GetCompletedInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
 
         // GetCompletedInRangeAsync eager-loads Device; only fall back to a single center-wide lookup if any navigation is null.
@@ -77,7 +77,7 @@ public class ReportService : IReportService
     public async Task<SalesReportDto> GetSalesReportAsync(DateRangeRequest request, CancellationToken cancellationToken = default)
     {
         EnsureRange(request);
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var sales = await _unitOfWork.Sales.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
 
         var items = sales.SelectMany(s => s.Items ?? Enumerable.Empty<Domain.Entities.Gaming.SaleItem>()).ToList();
@@ -111,7 +111,7 @@ public class ReportService : IReportService
     public async Task<OutgoingsReportDto> GetOutgoingsReportAsync(DateRangeRequest request, CancellationToken cancellationToken = default)
     {
         EnsureRange(request);
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var purchases = await _unitOfWork.Purchases.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
         var expenses = await _unitOfWork.Expenses.GetByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, null, cancellationToken);
 
@@ -133,7 +133,7 @@ public class ReportService : IReportService
     public async Task<ProfitReportDto> GetProfitReportAsync(DateRangeRequest request, CancellationToken cancellationToken = default)
     {
         EnsureRange(request);
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
 
         var sessions = await _unitOfWork.GamingSessions.GetCompletedInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
         var sales = await _unitOfWork.Sales.GetHeadersByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
@@ -154,7 +154,7 @@ public class ReportService : IReportService
         if (request.ToUtc < request.FromUtc)
             throw new BadRequestException("تاريخ النهاية يجب أن يكون بعد أو يساوي تاريخ البداية.");
 
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
 
         var sessions = await _unitOfWork.GamingSessions.GetCompletedInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);
         var sales = await _unitOfWork.Sales.GetHeadersByCenterInRangeAsync(centerId, request.FromUtc, request.ToUtc, cancellationToken);

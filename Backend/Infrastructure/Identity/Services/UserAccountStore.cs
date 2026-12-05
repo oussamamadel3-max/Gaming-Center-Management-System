@@ -1,3 +1,4 @@
+using Application.Dtos.Accounts;
 using Application.Interfaces.Services;
 using Domain.Entities.Auth;
 using Infrastructure.Persistence;
@@ -179,4 +180,110 @@ public class UserAccountStore : IUserAccountStore
 
         await _db.SaveChangesAsync(cancellationToken);
     }
+
+    /// <inheritdoc />
+    public Task<bool> EmailInUseAsync(string email, CancellationToken cancellationToken = default)
+    {
+        var normalized = email.Trim().ToUpperInvariant();
+        return _db.Users.AsNoTracking().AnyAsync(u => u.NormalizedEmail == normalized, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<CustomerAccountRecord>> ListCustomersAsync(CancellationToken cancellationToken = default)
+    {
+        var role = await _roleManager.FindByNameAsync(CenterOwnerRole);
+        if (role is null)
+            return Array.Empty<CustomerAccountRecord>();
+
+        return await CustomerQuery(role.Id)
+            .OrderByDescending(row => row.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<CustomerAccountRecord?> FindCustomerAsync(string userId, CancellationToken cancellationToken = default)
+    {
+        var role = await _roleManager.FindByNameAsync(CenterOwnerRole);
+        if (role is null)
+            return null;
+
+        return await CustomerQuery(role.Id)
+            .FirstOrDefaultAsync(row => row.UserId == userId, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> SetCustomerActiveAsync(
+        string userId,
+        Guid centerId,
+        bool isActive,
+        bool revokeSessions,
+        CancellationToken cancellationToken = default)
+    {
+        await using var tx = await _db.Database.BeginTransactionAsync(cancellationToken);
+
+        var userRows = await _db.Users
+            .Where(u => u.Id == userId && u.CenterId == centerId)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(u => u.IsActive, isActive), cancellationToken);
+
+        var centerRows = await _db.Centers
+            .Where(c => c.Id == centerId)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(c => c.IsActive, isActive)
+                .SetProperty(c => c.UpdatedAt, DateTimeOffset.UtcNow), cancellationToken);
+
+        if (userRows != 1 || centerRows != 1)
+        {
+            await tx.RollbackAsync(cancellationToken);
+            return false;
+        }
+
+        if (revokeSessions)
+        {
+            var now = DateTimeOffset.UtcNow;
+            await _db.AuthenticationSessions
+                .Where(s => s.UserId == userId && s.RevokedAtUtc == null)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(s => s.RevokedAtUtc, now), cancellationToken);
+
+            await _db.UserRefreshTokens
+                .Where(t => t.UserId == userId && !t.IsRevoked)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(t => t.IsRevoked, true)
+                    .SetProperty(t => t.RevokedAtUtc, now), cancellationToken);
+        }
+
+        await tx.CommitAsync(cancellationToken);
+        return true;
+    }
+
+    /// <inheritdoc />
+    public async Task<(bool Succeeded, IReadOnlyList<string> Errors)> ChangePasswordAsync(
+        User user,
+        string currentPassword,
+        string newPassword,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+        if (result.Succeeded)
+            return (true, Array.Empty<string>());
+
+        return (false, result.Errors.Select(e => e.Description).ToList());
+    }
+
+    private IQueryable<CustomerAccountRecord> CustomerQuery(string roleId)
+        => from link in _db.UserRoleAssociations.AsNoTracking()
+           join user in _db.Users.AsNoTracking() on link.UserId equals user.Id
+           join center in _db.Centers.AsNoTracking() on user.CenterId equals center.Id
+           where link.RoleId == roleId
+           select new CustomerAccountRecord
+           {
+               UserId = user.Id,
+               UserName = user.UserName ?? string.Empty,
+               Email = user.Email ?? string.Empty,
+               CreatedAtUtc = user.CreationDate,
+               IsActive = user.IsActive && center.IsActive,
+               CenterId = center.Id,
+               SubscriptionStartUtc = center.SubscriptionStartUtc,
+               SubscriptionEndUtc = center.SubscriptionEndUtc
+           };
 }

@@ -19,6 +19,15 @@ abstract final class GamingCenterEndpoints {
   static const authRefresh = '/api/Auth/refresh';
   static const authLogout = '/api/Auth/logout';
   static const authMe = '/api/Auth/me';
+  static const authChangePassword = '/api/Auth/change-password';
+
+  // Accounts — AccountsController. System owner only.
+  static const accounts = '/api/Accounts';
+  static String account(String userId) => '/api/Accounts/$userId';
+  static String accountDisable(String userId) => '/api/Accounts/$userId/disable';
+  static String accountEnable(String userId) => '/api/Accounts/$userId/enable';
+  static String accountSubscription(String userId) =>
+      '/api/Accounts/$userId/subscription';
 
   // Devices — DevicesController.
   static const devices = '/api/Devices';

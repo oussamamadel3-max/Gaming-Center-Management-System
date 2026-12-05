@@ -1,10 +1,12 @@
 using Application.Common.Security;
 using Application.Dtos.Auth;
 using Application.Exceptions;
+using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Application.Options;
 using Application.Services.Auth;
 using Domain.Entities.Auth;
+using Domain.Entities.Gaming;
 using Microsoft.Extensions.Options;
 using Moq;
 
@@ -41,7 +43,7 @@ public class AuthServiceTests
         tokens.Setup(t => t.HashToken("raw-refresh")).Returns("hashed-refresh");
 
         var currentUser = new Mock<ICurrentUser>();
-        var svc = new AuthService(store.Object, tokens.Object, currentUser.Object, DefaultSessionOptions());
+        var svc = new AuthService(store.Object, tokens.Object, currentUser.Object, DefaultSessionOptions(), OpenCenters());
 
         var res = await svc.LoginAsync(new LoginRequest { UserName = " owner1 ", Password = "Pass123!" });
 
@@ -60,7 +62,7 @@ public class AuthServiceTests
         store.Setup(s => s.FindByUserNameAsync("owner1", It.IsAny<CancellationToken>())).ReturnsAsync(user);
         store.Setup(s => s.CheckPasswordAsync(user, "wrong", It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
-        var svc = new AuthService(store.Object, Mock.Of<ITokenService>(), Mock.Of<ICurrentUser>(), DefaultSessionOptions());
+        var svc = new AuthService(store.Object, Mock.Of<ITokenService>(), Mock.Of<ICurrentUser>(), DefaultSessionOptions(), OpenCenters());
 
         await Assert.ThrowsAsync<UnauthorizedAppException>(() =>
             svc.LoginAsync(new LoginRequest { UserName = "owner1", Password = "wrong" }));
@@ -73,7 +75,7 @@ public class AuthServiceTests
         var store = new Mock<IUserAccountStore>();
         store.Setup(s => s.FindByUserNameAsync("owner1", It.IsAny<CancellationToken>())).ReturnsAsync(user);
 
-        var svc = new AuthService(store.Object, Mock.Of<ITokenService>(), Mock.Of<ICurrentUser>(), DefaultSessionOptions());
+        var svc = new AuthService(store.Object, Mock.Of<ITokenService>(), Mock.Of<ICurrentUser>(), DefaultSessionOptions(), OpenCenters());
 
         await Assert.ThrowsAsync<UnauthorizedAppException>(() =>
             svc.LoginAsync(new LoginRequest { UserName = "owner1", Password = "any" }));
@@ -104,7 +106,7 @@ public class AuthServiceTests
         tokens.Setup(t => t.CreateAccessTokenAsync(user, It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(("new-jwt", DateTimeOffset.UtcNow.AddMinutes(15)));
 
-        var svc = new AuthService(store.Object, tokens.Object, Mock.Of<ICurrentUser>(), DefaultSessionOptions());
+        var svc = new AuthService(store.Object, tokens.Object, Mock.Of<ICurrentUser>(), DefaultSessionOptions(), OpenCenters());
         var res = await svc.RefreshAsync(new RefreshRequest { RefreshToken = "old-raw" });
 
         Assert.Equal("new-jwt", res.AccessToken);
@@ -130,7 +132,7 @@ public class AuthServiceTests
         var tokens = new Mock<ITokenService>();
         tokens.Setup(t => t.HashToken("revoked-raw")).Returns("revoked-hash");
 
-        var svc = new AuthService(store.Object, tokens.Object, Mock.Of<ICurrentUser>(), DefaultSessionOptions());
+        var svc = new AuthService(store.Object, tokens.Object, Mock.Of<ICurrentUser>(), DefaultSessionOptions(), OpenCenters());
 
         await Assert.ThrowsAsync<UnauthorizedAppException>(() =>
             svc.RefreshAsync(new RefreshRequest { RefreshToken = "revoked-raw" }));
@@ -143,9 +145,24 @@ public class AuthServiceTests
         var currentUser = new Mock<ICurrentUser>();
         currentUser.SetupGet(c => c.UserId).Returns("u1");
 
-        var svc = new AuthService(store.Object, Mock.Of<ITokenService>(), currentUser.Object, DefaultSessionOptions());
+        var svc = new AuthService(store.Object, Mock.Of<ITokenService>(), currentUser.Object, DefaultSessionOptions(), OpenCenters());
         await svc.LogoutAsync();
 
         store.Verify(s => s.RevokeAuthenticationSessionsAsync("u1", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    private static IUnitOfWork OpenCenters()
+    {
+        var centers = new Mock<ICenterRepository>();
+        centers.Setup(c => c.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Center
+            {
+                IsActive = true,
+                SubscriptionStartUtc = DateTimeOffset.UtcNow.AddDays(-1),
+                SubscriptionEndUtc = DateTimeOffset.UtcNow.AddDays(30)
+            });
+        var uow = new Mock<IUnitOfWork>();
+        uow.SetupGet(u => u.Centers).Returns(centers.Object);
+        return uow.Object;
     }
 }

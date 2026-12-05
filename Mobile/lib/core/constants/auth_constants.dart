@@ -20,6 +20,7 @@ abstract final class SessionProfileFieldKeys {
   static const roleCode = 'role_code';
   static const userId = 'user_id';
   static const displayName = 'display_name';
+  static const subscriptionActive = 'subscription_active';
 }
 
 /// Common API envelope keys.

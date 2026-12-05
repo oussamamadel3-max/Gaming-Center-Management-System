@@ -66,4 +66,15 @@ public class AuthController : ControllerBase
         var me = await _authService.GetCurrentUserAsync(cancellationToken);
         return ApiResponse.Success("تم جلب بيانات المستخدم.", me);
     }
+
+    /// <summary>
+    /// Center-owner password change. Does not require an active subscription.
+    /// </summary>
+    [Authorize]
+    [HttpPost("change-password")]
+    public async Task<IResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        await _authService.ChangePasswordAsync(request, cancellationToken);
+        return ApiResponse.Success("تم تغيير كلمة المرور.");
+    }
 }

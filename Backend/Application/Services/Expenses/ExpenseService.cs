@@ -22,7 +22,7 @@ public class ExpenseService : IExpenseService
 
     public async Task<ExpenseDto> CreateAsync(CreateExpenseRequest request, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
 
         if (request.Amount <= 0)
             throw new BadRequestException("مبلغ المصروف يجب أن يكون أكبر من صفر.");
@@ -45,7 +45,7 @@ public class ExpenseService : IExpenseService
 
     public async Task<ExpenseDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var expense = await _unitOfWork.Expenses.GetByIdForCenterAsync(id, centerId, cancellationToken)
             ?? throw new NotFoundException("المصروف التشغيلي", id);
         return expense.Adapt<ExpenseDto>();
@@ -57,7 +57,7 @@ public class ExpenseService : IExpenseService
         ExpenseCategory? category = null,
         CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var from = fromUtc ?? DateTimeOffset.UtcNow.AddDays(-30);
         var to = toUtc ?? DateTimeOffset.UtcNow;
         var items = await _unitOfWork.Expenses.GetByCenterInRangeAsync(centerId, from, to, category, cancellationToken);

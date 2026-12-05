@@ -38,6 +38,7 @@ class AuthUseCases {
         userId: user.id,
         displayName: user.fullName.isNotEmpty ? user.fullName : user.userName,
         roleCode: user.isServiceProvider ? 'ServiceProvider' : 'CenterOwner',
+        subscriptionActive: user.subscriptionActive,
       );
     }
 

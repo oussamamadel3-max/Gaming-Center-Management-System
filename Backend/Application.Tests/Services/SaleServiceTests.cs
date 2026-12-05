@@ -24,6 +24,7 @@ public class SaleServiceTests
     public async Task CreateAsync_EmptyItems_ThrowsBadRequestException()
     {
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         var svc = new SaleService(uow.Object, CreateGate(Guid.NewGuid()));
 
         await Assert.ThrowsAsync<BadRequestException>(() => svc.CreateAsync(new CreateSaleRequest { Items = new() }));
@@ -33,6 +34,7 @@ public class SaleServiceTests
     public async Task CreateAsync_NonPositiveQuantity_ThrowsBadRequestException()
     {
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         var svc = new SaleService(uow.Object, CreateGate(Guid.NewGuid()));
 
         var req = new CreateSaleRequest
@@ -47,6 +49,7 @@ public class SaleServiceTests
     public async Task CreateAsync_NegativeUnitPrice_ThrowsBadRequestException()
     {
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         var svc = new SaleService(uow.Object, CreateGate(Guid.NewGuid()));
 
         var req = new CreateSaleRequest
@@ -68,6 +71,7 @@ public class SaleServiceTests
             .ReturnsAsync(new GamingSession { Id = sessionId, CenterId = centerId, Status = SessionStatus.Completed });
 
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.GamingSessions).Returns(sessions.Object);
 
         var svc = new SaleService(uow.Object, CreateGate(centerId));
@@ -92,6 +96,7 @@ public class SaleServiceTests
             .ReturnsAsync(new GamingSession { Id = sessionId, CenterId = otherCenterId, Status = SessionStatus.Active });
 
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.GamingSessions).Returns(sessions.Object);
 
         var svc = new SaleService(uow.Object, CreateGate(centerId));
@@ -112,6 +117,7 @@ public class SaleServiceTests
         sales.Setup(r => r.NextSaleNumberAsync(centerId, It.IsAny<CancellationToken>())).ReturnsAsync(42);
 
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.Sales).Returns(sales.Object);
 
         var svc = new SaleService(uow.Object, CreateGate(centerId));

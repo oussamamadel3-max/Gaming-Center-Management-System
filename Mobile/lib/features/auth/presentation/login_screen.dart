@@ -136,7 +136,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'يتم إنشاء الحساب وتفعيله من مزود الخدمة',
+                      'يُنشأ حساب العميل من مالك النظام. لا يوجد تسجيل ذاتي.',
                       textAlign: TextAlign.center,
                       style: gcText(size: 11, color: GcColors.muted),
                     ),

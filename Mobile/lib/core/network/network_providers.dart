@@ -16,5 +16,8 @@ final dioProvider = Provider<Dio>((ref) {
     onSessionExpired: () async {
       await ref.read(authSessionProvider.notifier).setSessionExpired();
     },
+    onSubscriptionInactive: () {
+      ref.read(authSessionProvider.notifier).setSubscriptionActive(false);
+    },
   );
 });

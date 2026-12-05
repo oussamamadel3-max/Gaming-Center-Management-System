@@ -50,6 +50,7 @@ class AuthRepositoryImpl implements AuthRepository {
         SessionProfileFieldKeys.roleCode: data.user.isServiceProvider
             ? 'ServiceProvider'
             : 'CenterOwner',
+        SessionProfileFieldKeys.subscriptionActive: data.user.subscriptionActive,
       });
       return Success(data.user);
     }

@@ -115,6 +115,7 @@ h3{font-size:14px;margin:0 0 8px;font-weight:600}
 
 /* ---------- NAV ---------- */
 .nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(452px,94%);display:grid;grid-template-columns:repeat(5,1fr);padding:9px 8px;background:#0c1130ee;border:1px solid #2a3868;border-radius:24px;backdrop-filter:blur(20px);z-index:10;box-shadow:0 18px 40px #000a}
+.nav-owner{grid-template-columns:1fr 1fr}
 .nav button{background:transparent;color:#7a89b8;font-size:10px;padding:7px 0;display:flex;flex-direction:column;align-items:center;gap:5px;border-radius:16px;font-weight:600;transition:.18s}
 .nav button span{font-size:19px;width:34px;height:34px;display:grid;place-items:center;border-radius:12px;transition:.18s}
 .nav button.active{color:#cfe8ff}
@@ -183,14 +184,15 @@ h3{font-size:14px;margin:0 0 8px;font-weight:600}
 .quick-actions button{padding:13px;border-radius:14px;background:#131c3c;border:1px solid #30406e;font-size:12.5px;font-weight:600;color:#dce6ff}
 .quick-actions button:first-child{background:var(--grad-green);border:0;box-shadow:0 8px 20px #17e3a74a;color:#04281f}
 @media(min-width:600px){body{padding:24px 0}.app{border:1px solid #22305c;border-radius:30px;overflow:hidden;box-shadow:0 34px 100px #000c;min-height:850px}.top{position:relative}.nav{position:absolute;bottom:12px}.overlay{align-items:center}.modal{border-radius:22px}}
+.stack{display:flex;flex-direction:column;gap:10px}
 </style></head><body><div class="app">
 <header class="top"><div class="brand"><div class="logo">🎮</div><div><b>Gaming Center</b><small>نظام إدارة مركز الألعاب</small></div></div>
-<div class="top-actions"><button class="icon-btn">🔔</button></div>
+<div class="top-actions"><button class="icon-btn" id="profile-btn" style="display:none" onclick="go('profile')" title="الملف الشخصي">👤</button></div>
 </header>
 <main class="content">
-<section class="page" id="login"><div class="auth"><div class="auth-logo">🎮</div><h1>مرحباً بعودتك</h1><p class="sub">سجّل الدخول لإدارة مركز الألعاب الخاص بك</p><div class="field"><label>اسم المستخدم</label><input id="username" placeholder="أدخل اسم المستخدم" value="owner"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" placeholder="••••••••" value="123456"></div><button class="btn full" onclick="loginNow()">تسجيل الدخول ←</button><p class="muted small" style="text-align:center;margin-top:18px">يتم إنشاء الحساب وتفعيله من مزود الخدمة</p></div></section>
+<section class="page active" id="login"><div class="auth"><div class="auth-logo">🎮</div><h1>مرحباً بعودتك</h1><p class="sub">سجّل الدخول بحسابك</p><div class="field"><label>اسم المستخدم</label><input id="username" placeholder="أدخل اسم المستخدم" value="owner"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" placeholder="••••••••" value="123456"></div><button class="btn full" onclick="loginNow()">تسجيل الدخول ←</button><p class="muted small" style="text-align:center;margin-top:18px">يُنشأ حساب العميل من مالك النظام. لا يوجد تسجيل ذاتي.</p></div></section>
 
-<section class="page active" id="dashboard"><div class="row"><div><h1>مرحباً، صاحب المركز 👋</h1><p class="sub">إليك ملخص أداء مركزك</p></div></div>
+<section class="page" id="dashboard"><div class="row"><div><h1>مرحباً، صاحب المركز 👋</h1><p class="sub">إليك ملخص أداء مركزك</p></div></div>
 <div class="period"><button class="selected" onclick="period(this)">اليوم</button><button onclick="period(this)">الأسبوع</button><button onclick="period(this)">الشهر</button><button onclick="period(this)">مخصص</button></div>
 
 <div class="hero">
@@ -272,16 +274,69 @@ h3{font-size:14px;margin:0 0 8px;font-weight:600}
 
 <section class="page" id="reports"><div><h1>التقارير</h1><p class="sub">تقارير رقمية دقيقة حسب الفترة</p></div><div class="field"><label>نوع التقرير</label><select id="report-type" onchange="toast('تم تحديث نوع التقرير')"><option>صافي الربح</option><option>جلسات اللعب</option><option>المبيعات</option><option>المشتريات والمصاريف</option></select></div><div class="period"><button class="selected" onclick="period(this)">اليوم</button><button onclick="period(this)">الأسبوع</button><button onclick="period(this)">الشهر</button><button onclick="period(this)">مخصص</button></div><div class="panel"><div class="row"><h3>ملخص الأداء</h3><span class="tag">USD</span></div><div class="amount-row"><span>الإيرادات</span><b>$ 420.00</b></div><div class="amount-row"><span>المصروفات</span><b>$ 171.50</b></div><div class="amount-row"><span>صافي الربح</span><b style="color:var(--green)">$ 248.50</b></div></div><div class="section"><h2>تفاصيل التقرير</h2></div><div class="list-card"><div class="table-row"><span>جلسات اللعب المنفذة</span><b>18 جلسة</b></div><div class="table-row"><span>عمليات البيع</span><b>12 عملية</b></div><div class="table-row"><span>إيرادات اللعب</span><b>$ 310.00</b></div><div class="table-row"><span>إيرادات المبيعات</span><b>$ 110.00</b></div></div></section>
 
-<section class="page" id="account"><div><h1>الحساب والإعدادات</h1><p class="sub">إدارة حساب صاحب المركز</p></div><div class="panel"><div class="session-line"><div class="logo">👤</div><div class="info"><b>صاحب المركز</b><small>owner@gamingcenter.app</small></div><span class="tag">نشط</span></div></div><div class="panel"><div class="table-row"><span>اسم المركز</span><b>Gaming Center</b></div><div class="table-row"><span>العملة</span><b>USD · الدولار الأمريكي</b></div><div class="table-row"><span>المنطقة الزمنية</span><b>توقيت الجهاز</b></div><div class="table-row"><span>إصدار التطبيق</span><b>1.0.0</b></div></div><button class="btn danger full" onclick="go('login');document.querySelector('.nav').style.display='none';toast('تم تسجيل الخروج من النموذج')">تسجيل الخروج</button></section>
+<section class="page" id="profile"><div class="row"><div><h1>الملف الشخصي</h1><p class="sub">بيانات حساب العميل</p></div></div><div class="panel"><div class="table-row"><span>اسم المستخدم</span><b id="profile-user">owner</b></div><div class="table-row"><span>تاريخ إنشاء الحساب</span><b id="profile-created">02/12/2026</b></div><div class="table-row"><span>بداية الاشتراك الحالي</span><b id="profile-start">01/12/2026</b></div><div class="table-row"><span>نهاية الاشتراك</span><b id="profile-end">31/12/2026</b></div></div><button class="btn secondary full" onclick="go('change-password')">تغيير كلمة المرور</button><button class="btn danger full" onclick="logout()">تسجيل الخروج</button></section>
+
+<section class="page" id="change-password"><div class="row"><button class="link" onclick="go('profile')">→ رجوع للملف</button></div><h1>تغيير كلمة المرور</h1><p class="sub">يُتحقق من كلمة المرور الحالية قبل الحفظ</p><div class="panel"><div class="field"><label>كلمة المرور الحالية</label><input id="pw-current" type="password" placeholder="••••••••"></div><div class="field"><label>كلمة المرور الجديدة</label><input id="pw-new" type="password" placeholder="••••••••"></div><div class="field"><label>تأكيد كلمة المرور الجديدة</label><input id="pw-confirm" type="password" placeholder="••••••••"></div><button class="btn full" onclick="savePassword()">حفظ كلمة المرور</button></div></section>
+
+<section class="page" id="subscription-expired"><div class="auth"><div class="auth-logo">⏳</div><h1>الاشتراك غير متاح</h1><p class="sub">لا يوجد اشتراك مضبوط أو انتهت فترته. عمليات المركز متوقفة حتى يجدّدها مالك النظام. الدخول إلى الملف وتغيير كلمة المرور ما زال متاحاً.</p><div class="stack"><button class="btn full" onclick="go('profile')">الملف الشخصي</button><button class="btn secondary full" onclick="go('change-password')">تغيير كلمة المرور</button><button class="btn danger full" onclick="logout()">تسجيل الخروج</button></div></div></section>
+
+<section class="page" id="accounts"><div class="row"><div><h1>حسابات العملاء</h1><p class="sub">إدارة الحسابات فقط، دون بيانات التشغيل</p></div><button class="btn" onclick="go('account-create')">＋ إنشاء حساب</button></div><p class="muted small">حساب مالك النظام يُسلَّم من مزود الخدمة. هذه الشاشة لا تنشئ مالك نظام آخر.</p><div id="accounts-list"></div></section>
+
+<section class="page" id="account-create"><div class="row"><button class="link" onclick="go('accounts')">→ رجوع للحسابات</button></div><h1>إنشاء حساب عميل</h1><p class="sub">تاريخ الإنشاء يُحفظ تلقائياً. تواريخ الاشتراك تُضبط لاحقاً من التجديد.</p><div class="panel"><div class="field"><label>اسم المستخدم</label><input id="new-user" placeholder="اسم الدخول"></div><div class="field"><label>كلمة المرور</label><input id="new-pass" type="password" placeholder="••••••••"></div><div class="field"><label>البريد الإلكتروني</label><input id="new-email" type="email" placeholder="name@center.app"></div><button class="btn full" onclick="createAccount()">حفظ الحساب</button></div></section>
+
+<section class="page" id="account-detail"><div class="row"><button class="link" onclick="go('accounts')">→ رجوع للحسابات</button></div><h1 id="detail-user">العميل</h1><p class="sub">تفاصيل الحساب والاشتراك. لا تظهر أجهزة ولا مبيعات ولا تقارير.</p><div class="panel"><div class="table-row"><span>اسم المستخدم</span><b id="d-user">—</b></div><div class="table-row"><span>البريد الإلكتروني</span><b id="d-email">—</b></div><div class="table-row"><span>تاريخ إنشاء الحساب</span><b id="d-created">—</b></div><div class="table-row"><span>بداية الاشتراك الحالي</span><b id="d-start">—</b></div><div class="table-row"><span>نهاية الاشتراك</span><b id="d-end">—</b></div><div class="table-row"><span>الحالة</span><b id="d-status">—</b></div></div><div class="stack"><button class="btn full" onclick="go('subscription-renew')">تجديد الاشتراك</button><button class="btn secondary full" id="toggle-account" onclick="askToggleAccount()">تعطيل الحساب</button></div></section>
+
+<section class="page" id="subscription-renew"><div class="row"><button class="link" onclick="go('account-detail')">→ رجوع للتفاصيل</button></div><h1>تجديد الاشتراك</h1><p class="sub">ضبط بداية ونهاية الاشتراك الحالي. لا يوجد دفع داخل النموذج.</p><div class="panel"><div class="field"><label>تاريخ بداية الاشتراك</label><input id="sub-start" type="date"></div><div class="field"><label>تاريخ نهاية الاشتراك</label><input id="sub-end" type="date"></div><button class="btn full" onclick="saveSubscription()">حفظ فترة الاشتراك</button></div></section>
 </main>
-<nav class="nav" style="display: grid;"><button class="active" data-go="dashboard" onclick="go('dashboard')"><span>⌂</span>الرئيسية</button><button data-go="devices" onclick="go('devices')"><span>🎮</span>الأجهزة</button><button data-go="sales" onclick="go('sales')"><span>🛒</span>المبيعات</button><button data-go="purchases-expenses" onclick="go('purchases-expenses')"><span>🧾</span>المشتريات</button><button data-go="reports" onclick="go('reports')"><span>▥</span>التقارير</button></nav>
+<nav class="nav nav-customer" style="display:none"><button data-go="dashboard" onclick="go('dashboard')"><span>⌂</span>الرئيسية</button><button data-go="devices" onclick="go('devices')"><span>🎮</span>الأجهزة</button><button data-go="sales" onclick="go('sales')"><span>🛒</span>المبيعات</button><button data-go="purchases-expenses" onclick="go('purchases-expenses')"><span>🧾</span>المشتريات</button><button data-go="reports" onclick="go('reports')"><span>▥</span>التقارير</button></nav>
+<nav class="nav nav-owner" style="display:none"><button data-go="accounts" onclick="go('accounts')"><span>👥</span>الحسابات</button><button onclick="logout()"><span>↪</span>خروج</button></nav>
 </div>
 <div class="overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h2 id="modal-title">إضافة جهاز جديد</h2><button class="close" onclick="closeModal()">×</button></div><div id="modal-body"><div class="field"><label>اسم الجهاز / الرقم</label><input id="new-device-name" placeholder="مثال: PS5 - 06" value=""></div><div class="field"><label>نوع الجهاز</label><select id="new-device-type"><option>PlayStation</option><option>PC</option></select></div><div class="field"><label>سعر الساعة الاسترشادي ($)</label><input id="new-device-rate" type="number" step=".25" placeholder="5.00" value="5"></div><button class="btn full" onclick="saveDevice('undefined')">حفظ البيانات</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 let currentDevice={name:'PS5 - 01',type:'PlayStation',status:'Busy'};let customDevices=[];
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));let page=document.getElementById(id);if(page)page.classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));document.querySelector('.nav').style.display=id==='login'?'none':'grid';window.scrollTo({top:0,behavior:'smooth'});}
-function loginNow(){go('dashboard');toast('تم تسجيل الدخول بنجاح · نموذج تجريبي')}
+let role='customer';
+let subState='active';
+let selectedAccount=0;
+let currentCustomer=0;
+const systemOwnerUser='system';
+let demoPassword='123456';
+let accounts=[
+ {user:'owner',email:'owner@gamingcenter.app',created:'2026-12-02',start:'2026-12-01',end:'2026-12-31',active:true},
+ {user:'center2',email:'center2@gamingcenter.app',created:'2026-11-20',start:'',end:'',active:true},
+ {user:'center3',email:'center3@gamingcenter.app',created:'2026-10-01',start:'2026-10-01',end:'2026-11-30',active:false}
+];
+const ownerPages=new Set(['accounts','account-create','account-detail','subscription-renew']);
+const limitedPages=new Set(['subscription-expired','profile','change-password']);
+function accountLabel(a){if(!a.active)return 'معطّل';if(!a.end)return 'بلا اشتراك';if(a.end<'2026-12-05')return 'منتهٍ';return 'نشط';}
+function showDate(v){return v?v:'غير محدد';}
+function go(id){
+ if(role==='customer'&&subState==='expired'&&id!=='login'&&!limitedPages.has(id))id='subscription-expired';
+ if(role==='owner'&&id!=='login'&&!ownerPages.has(id))id='accounts';
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ let page=document.getElementById(id);if(page)page.classList.add('active');
+ const customerNav=document.querySelector('.nav-customer');
+ const ownerNav=document.querySelector('.nav-owner');
+ const profileBtn=document.getElementById('profile-btn');
+ customerNav.style.display='none';ownerNav.style.display='none';profileBtn.style.display='none';
+ if(id!=='login'&&role==='owner'){ownerNav.style.display='grid';ownerNav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.go==='accounts'&&ownerPages.has(id)));}
+ else if(id!=='login'&&role==='customer'&&subState==='active'){customerNav.style.display='grid';profileBtn.style.display='grid';customerNav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));}
+ else if(id!=='login'&&role==='customer'){profileBtn.style.display='grid';}
+ if(id==='profile')fillProfile();
+ if(id==='accounts')renderAccounts();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function subscriptionOpen(a){if(!a.start||!a.end)return false;const today='2026-12-05';return a.start<=today&&today<a.end}
+function loginNow(){const user=document.getElementById('username').value.trim();const pass=document.getElementById('password').value;if(!user||!pass){toast('أدخل اسم المستخدم وكلمة المرور');return}if(user.toLowerCase()===systemOwnerUser){role='owner';go('accounts');toast('تم تسجيل الدخول');return}const i=accounts.findIndex(a=>a.user.toLowerCase()===user.toLowerCase());if(i<0){toast('بيانات الدخول غير صحيحة');return}if(!accounts[i].active){toast('هذا الحساب معطّل');return}currentCustomer=i;role='customer';subState=subscriptionOpen(accounts[i])?'active':'expired';go(subState==='active'?'dashboard':'subscription-expired');toast('تم تسجيل الدخول')}
+function logout(){role='customer';subState='active';go('login');toast('تم تسجيل الخروج من النموذج')}
+function fillProfile(){let a=accounts[currentCustomer];document.getElementById('profile-user').textContent=a.user;document.getElementById('profile-created').textContent=a.created;document.getElementById('profile-start').textContent=showDate(a.start);document.getElementById('profile-end').textContent=showDate(a.end);}
+function renderAccounts(){document.getElementById('accounts-list').innerHTML=accounts.map((a,i)=>`<div class="list-card"><div class="table-row"><div><b>${a.user}</b><small>${a.email}</small></div><div style="text-align:left"><b>${a.end||'غير محدد'}</b><small class="muted" style="display:block">${accountLabel(a)}</small></div><button class="link" onclick="openAccount(${i})">›</button></div></div>`).join('')}
+function openAccount(i){selectedAccount=i;let a=accounts[i];document.getElementById('detail-user').textContent=a.user;document.getElementById('d-user').textContent=a.user;document.getElementById('d-email').textContent=a.email;document.getElementById('d-created').textContent=a.created;document.getElementById('d-start').textContent=showDate(a.start);document.getElementById('d-end').textContent=showDate(a.end);document.getElementById('d-status').textContent=accountLabel(a);let btn=document.getElementById('toggle-account');btn.textContent=a.active?'تعطيل الحساب':'تفعيل الحساب';document.getElementById('sub-start').value=a.start||'';document.getElementById('sub-end').value=a.end||'';go('account-detail')}
+function askToggleAccount(){let a=accounts[selectedAccount];if(a.active)openModal('تأكيد تعطيل الحساب',`<p class="sub">سيُرفض تسجيل الدخول لحساب <b>${a.user}</b> وتُبطل جلساته. السجلات تبقى محفوظة، والاشتراك لا يُحذف.</p><button class="btn danger full" onclick="applyToggle()">تأكيد التعطيل</button>`);else openModal('تأكيد تفعيل الحساب',`<p class="sub">سيتمكن <b>${a.user}</b> من الدخول. التفعيل لا يضبط الاشتراك؛ إن لم تكن هناك فترة سارية تظهر له صفحة الانتهاء فقط.</p><button class="btn full" onclick="applyToggle()">تأكيد التفعيل</button>`)}
+function applyToggle(){accounts[selectedAccount].active=!accounts[selectedAccount].active;closeModal();openAccount(selectedAccount);toast(accounts[selectedAccount].active?'تم تفعيل الحساب في النموذج':'تم تعطيل الحساب في النموذج')}
+function createAccount(){let user=document.getElementById('new-user').value.trim(),pass=document.getElementById('new-pass').value,email=document.getElementById('new-email').value.trim();if(!user||!pass||!email){toast('أدخل اسم المستخدم وكلمة المرور والبريد');return}if(user.toLowerCase()===systemOwnerUser||accounts.some(a=>a.user.toLowerCase()===user.toLowerCase()||a.email.toLowerCase()===email.toLowerCase())){toast('اسم المستخدم أو البريد مستخدم');return}accounts.unshift({user,email,created:'2026-12-05',start:'',end:'',active:true});go('accounts');toast('تم إنشاء حساب العميل · الاشتراك غير مضبوط')}
+function saveSubscription(){let start=document.getElementById('sub-start').value,end=document.getElementById('sub-end').value;if(!start||!end){toast('أدخل بداية الاشتراك ونهايته');return}if(end<=start){toast('تاريخ النهاية يجب أن يقع بعد البداية');return}accounts[selectedAccount].start=start;accounts[selectedAccount].end=end;openAccount(selectedAccount);toast('تم حفظ فترة الاشتراك في النموذج')}
+function savePassword(){let cur=document.getElementById('pw-current').value,next=document.getElementById('pw-new').value,confirm=document.getElementById('pw-confirm').value;if(!cur||!next||!confirm){toast('أكمل الحقول الثلاثة');return}if(cur!==demoPassword){toast('كلمة المرور الحالية غير صحيحة');return}if(next!==confirm){toast('تأكيد كلمة المرور غير مطابق');return}demoPassword=next;document.getElementById('pw-current').value='';document.getElementById('pw-new').value='';document.getElementById('pw-confirm').value='';toast('تم تغيير كلمة المرور في النموذج')}
 function period(btn){let group=btn.parentElement;group.querySelectorAll('button').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');if(btn.textContent==='مخصص')toast('يمكن ربط محدد التاريخ بواجهة التقويم')}
 function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
 

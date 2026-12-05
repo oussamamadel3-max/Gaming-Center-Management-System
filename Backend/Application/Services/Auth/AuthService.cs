@@ -2,9 +2,11 @@ using Application.Common.Permissions;
 using Application.Common.Security;
 using Application.Dtos.Auth;
 using Application.Exceptions;
+using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Application.Options;
 using Domain.Entities.Auth;
+using Domain.Entities.Gaming;
 using Microsoft.Extensions.Options;
 
 namespace Application.Services.Auth;
@@ -17,18 +19,21 @@ public class AuthService : IAuthService
     private readonly IUserAccountStore _userAccounts;
     private readonly ITokenService _tokenService;
     private readonly ICurrentUser _currentUser;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly SessionSecurityOptions _sessionOptions;
 
     public AuthService(
         IUserAccountStore userAccounts,
         ITokenService tokenService,
         ICurrentUser currentUser,
-        IOptions<SessionSecurityOptions> sessionOptions)
+        IOptions<SessionSecurityOptions> sessionOptions,
+        IUnitOfWork unitOfWork)
     {
         _userAccounts = userAccounts;
         _tokenService = tokenService;
         _currentUser = currentUser;
         _sessionOptions = sessionOptions.Value;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
@@ -41,6 +46,7 @@ public class AuthService : IAuthService
         if (!valid)
             throw new UnauthorizedAppException("اسم المستخدم أو كلمة المرور غير صحيحة.");
 
+        await EnsureCenterAllowsLoginAsync(user, cancellationToken);
         return await IssueTokensAsync(user, cancellationToken);
     }
 
@@ -59,6 +65,8 @@ public class AuthService : IAuthService
         if (!user.IsActive)
             throw new UnauthorizedAppException("الحساب غير نشط.");
 
+        await EnsureCenterAllowsLoginAsync(user, cancellationToken);
+
         var newRefresh = _tokenService.GenerateRefreshToken();
         var newHash = _tokenService.HashToken(newRefresh);
         await _userAccounts.RevokeRefreshTokenAsync(existing, newHash, cancellationToken);
@@ -73,6 +81,31 @@ public class AuthService : IAuthService
             return;
 
         await _userAccounts.RevokeAuthenticationSessionsAsync(_currentUser.UserId, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task ChangePasswordAsync(ChangePasswordRequest request, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(_currentUser.UserId))
+            throw new UnauthorizedAppException();
+
+        if (_currentUser.IsServiceProvider || _currentUser.CenterId is null)
+            throw new ForbiddenException("تغيير كلمة المرور متاح لصاحب المركز فقط.");
+
+        var user = await _userAccounts.FindByIdAsync(_currentUser.UserId, cancellationToken)
+            ?? throw new UnauthorizedAppException();
+
+        if (request.NewPassword != request.ConfirmPassword)
+            throw new BadRequestException("تأكيد كلمة المرور غير مطابق.");
+
+        var (succeeded, _) = await _userAccounts.ChangePasswordAsync(
+            user,
+            request.CurrentPassword,
+            request.NewPassword,
+            cancellationToken);
+
+        if (!succeeded)
+            throw new BadRequestException("كلمة المرور الحالية غير صحيحة.");
     }
 
     public async Task<AuthUserDto?> GetCurrentUserAsync(CancellationToken cancellationToken = default)
@@ -131,6 +164,11 @@ public class AuthService : IAuthService
         var isServiceProvider = await _userAccounts.IsInRoleAsync(user, "ServiceProvider", cancellationToken)
             || permissions.Contains(SystemPermissions.ServiceProvider.ManageCenters);
 
+        Center? center = null;
+        if (user.CenterId is Guid centerId)
+            center = await _unitOfWork.Centers.GetByIdAsync(centerId, cancellationToken);
+
+        var now = DateTimeOffset.UtcNow;
         return new AuthUserDto
         {
             Id = user.Id,
@@ -138,7 +176,25 @@ public class AuthService : IAuthService
             FullName = user.FullName,
             CenterId = user.CenterId,
             IsServiceProvider = isServiceProvider,
-            Permissions = permissions
+            Permissions = permissions,
+            CreatedAtUtc = user.CreationDate,
+            SubscriptionStartUtc = center?.SubscriptionStartUtc,
+            SubscriptionEndUtc = center?.SubscriptionEndUtc,
+            SubscriptionActive = center is not null
+                && SubscriptionWindow.IsOpen(center.SubscriptionStartUtc, center.SubscriptionEndUtc, now)
         };
+    }
+
+    /// <summary>
+    /// Inactive user is already rejected. An inactive or missing center uses the same generic login message.
+    /// </summary>
+    private async Task EnsureCenterAllowsLoginAsync(User user, CancellationToken cancellationToken)
+    {
+        if (user.CenterId is not Guid centerId)
+            return;
+
+        var center = await _unitOfWork.Centers.GetByIdAsync(centerId, cancellationToken);
+        if (center is null || !center.IsActive)
+            throw new UnauthorizedAppException("اسم المستخدم أو كلمة المرور غير صحيحة.");
     }
 }

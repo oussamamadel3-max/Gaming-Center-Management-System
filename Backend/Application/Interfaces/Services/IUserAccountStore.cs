@@ -1,3 +1,4 @@
+using Application.Dtos.Accounts;
 using Domain.Entities.Auth;
 
 namespace Application.Interfaces.Services;
@@ -24,4 +25,29 @@ public interface IUserAccountStore
     Task RevokeRefreshTokenAsync(UserRefreshToken token, string? replacedByHash, CancellationToken cancellationToken = default);
     Task AddAuthenticationSessionAsync(AuthenticationSession session, CancellationToken cancellationToken = default);
     Task RevokeAuthenticationSessionsAsync(string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>True when another user already has this email.</summary>
+    Task<bool> EmailInUseAsync(string email, CancellationToken cancellationToken = default);
+
+    /// <summary>Center-owner accounts only. No devices, sessions, or money.</summary>
+    Task<IReadOnlyList<CustomerAccountRecord>> ListCustomersAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>One center-owner account, or null when the id is not a customer.</summary>
+    Task<CustomerAccountRecord?> FindCustomerAsync(string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Sets <c>IsActive</c> on the user and the center together.
+    /// When <paramref name="revokeSessions"/> is true, refresh tokens and sessions are revoked in the same transaction.
+    /// Subscription dates are not modified. Returns false when the user/center pair does not exist.
+    /// </summary>
+    Task<bool> SetCustomerActiveAsync(string userId, Guid centerId, bool isActive, bool revokeSessions, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Verifies the current password and replaces it. A wrong current password leaves the stored hash unchanged.
+    /// </summary>
+    Task<(bool Succeeded, IReadOnlyList<string> Errors)> ChangePasswordAsync(
+        User user,
+        string currentPassword,
+        string newPassword,
+        CancellationToken cancellationToken = default);
 }

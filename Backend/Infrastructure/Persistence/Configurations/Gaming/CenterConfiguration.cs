@@ -12,5 +12,7 @@ public class CenterConfiguration : IEntityTypeConfiguration<Center>
         builder.HasKey(c => c.Id);
         builder.Property(c => c.CenterName).HasMaxLength(200).IsRequired();
         builder.HasIndex(c => c.CenterName).IsUnique();
+        builder.Property(c => c.SubscriptionStartUtc);
+        builder.Property(c => c.SubscriptionEndUtc);
     }
 }

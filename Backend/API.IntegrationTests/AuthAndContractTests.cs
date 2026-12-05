@@ -106,7 +106,7 @@ public class AuthAndContractTests
     }
 
     [Fact]
-    public async Task Provision_WithCenterOwnerToken_Returns403Forbidden_MissingServiceProviderPermission()
+    public async Task Customer_CannotCreateAccounts_Returns403()
     {
         using var providerClient = CreateClient();
         var providerToken = await TestApiHelpers.LoginAsServiceProviderAsync(providerClient);
@@ -115,13 +115,11 @@ public class AuthAndContractTests
         var (ownerToken, _, _) = await TestApiHelpers.ProvisionCenterAndLoginOwnerAsync(ownerClient, providerToken);
         ownerClient.UseBearer(ownerToken);
 
-        var response = await ownerClient.PostAsJsonAsync("/api/Centers/provision", new
+        var response = await ownerClient.PostAsJsonAsync("/api/Accounts", new
         {
-            centerName = "Should Not Be Created",
-            ownerUserName = $"blocked_{Guid.NewGuid():N}"[..20],
-            ownerPassword = "Blocked!Pass123",
-            ownerFullName = "Blocked Owner",
-            ownerEmail = (string?)null
+            userName = $"blocked_{Guid.NewGuid():N}"[..16],
+            password = "Blocked!Pass123",
+            email = $"blocked_{Guid.NewGuid():N}@example.test"
         });
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);

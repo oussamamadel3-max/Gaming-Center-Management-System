@@ -44,6 +44,7 @@ public class GamingSessionServiceTests
             .ReturnsAsync((GamingSession?)null);
 
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.Devices).Returns(devices.Object);
         uow.SetupGet(u => u.GamingSessions).Returns(sessions.Object);
 
@@ -70,6 +71,7 @@ public class GamingSessionServiceTests
             .ReturnsAsync(new Device { Id = deviceId, CenterId = centerId, Status = status });
 
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.Devices).Returns(devices.Object);
 
         var svc = new GamingSessionService(uow.Object, CreateGate(centerId));
@@ -91,6 +93,7 @@ public class GamingSessionServiceTests
             .ReturnsAsync(new GamingSession { Id = Guid.NewGuid(), DeviceId = deviceId, Status = SessionStatus.Active });
 
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.Devices).Returns(devices.Object);
         uow.SetupGet(u => u.GamingSessions).Returns(sessions.Object);
 
@@ -130,6 +133,7 @@ public class GamingSessionServiceTests
             .ReturnsAsync(device);
 
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.GamingSessions).Returns(sessions.Object);
         uow.SetupGet(u => u.Devices).Returns(devices.Object);
 
@@ -194,6 +198,7 @@ public class GamingSessionServiceTests
             .ReturnsAsync(trackedDevice);
 
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.GamingSessions).Returns(sessions.Object);
         uow.SetupGet(u => u.Devices).Returns(devices.Object);
 
@@ -217,6 +222,7 @@ public class GamingSessionServiceTests
             .ReturnsAsync(new GamingSession { Id = sessionId, CenterId = centerId, Status = SessionStatus.Active });
 
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.GamingSessions).Returns(sessions.Object);
 
         var svc = new GamingSessionService(uow.Object, CreateGate(centerId));
@@ -233,6 +239,7 @@ public class GamingSessionServiceTests
             .ReturnsAsync(new GamingSession { Id = sessionId, CenterId = centerId, Status = SessionStatus.Completed });
 
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.GamingSessions).Returns(sessions.Object);
 
         var svc = new GamingSessionService(uow.Object, CreateGate(centerId));
@@ -261,6 +268,7 @@ public class GamingSessionServiceTests
 
         var devices = new Mock<IDeviceRepository>();
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.GamingSessions).Returns(sessions.Object);
         uow.SetupGet(u => u.Devices).Returns(devices.Object);
 

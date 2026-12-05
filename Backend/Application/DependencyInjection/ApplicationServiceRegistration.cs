@@ -2,7 +2,7 @@ using Application.Common.Security;
 using Application.Interfaces.Services;
 using Application.Mappings;
 using Application.Services.Auth;
-using Application.Services.Centers;
+using Application.Services.Accounts;
 using Application.Services.Dashboard;
 using Application.Services.Devices;
 using Application.Services.Expenses;
@@ -36,7 +36,7 @@ public static class ApplicationServiceRegistration
         services.AddScoped<IExpenseService, ExpenseService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IDashboardService, DashboardService>();
-        services.AddScoped<ICenterProvisioningService, CenterProvisioningService>();
+        services.AddScoped<IAccountService, AccountService>();
 
         return services;
     }

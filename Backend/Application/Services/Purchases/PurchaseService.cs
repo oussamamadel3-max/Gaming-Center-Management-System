@@ -21,7 +21,7 @@ public class PurchaseService : IPurchaseService
 
     public async Task<PurchaseDto> CreateAsync(CreatePurchaseRequest request, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
 
         if (request.TotalPaidAmount <= 0)
             throw new BadRequestException("المبلغ الإجمالي المدفوع يجب أن يكون أكبر من صفر.");
@@ -45,7 +45,7 @@ public class PurchaseService : IPurchaseService
 
     public async Task<PurchaseDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var purchase = await _unitOfWork.Purchases.GetByIdForCenterAsync(id, centerId, cancellationToken)
             ?? throw new NotFoundException("عملية الشراء", id);
         return purchase.Adapt<PurchaseDto>();
@@ -53,7 +53,7 @@ public class PurchaseService : IPurchaseService
 
     public async Task<IReadOnlyList<PurchaseDto>> ListAsync(DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var from = fromUtc ?? DateTimeOffset.UtcNow.AddDays(-30);
         var to = toUtc ?? DateTimeOffset.UtcNow;
         var items = await _unitOfWork.Purchases.GetByCenterInRangeAsync(centerId, from, to, cancellationToken);

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../constants/auth_constants.dart';
 import '../config/app_core_config.dart';
 import '../storage/session_storage.dart';
 import '../storage/secure_storage_service.dart';
@@ -39,12 +40,14 @@ class AuthSessionController extends Notifier<AuthSessionState> {
       final roleCode = profile?[keys.roleCode] as String?;
       final userId = profile?[keys.userId] as String?;
       final displayName = profile?[keys.displayName] as String?;
+      final subscriptionRaw = profile?[SessionProfileFieldKeys.subscriptionActive];
 
       state = AuthSessionState(
         status: AuthSessionStatus.authenticated,
         roleCode: roleCode,
         userId: userId,
         displayName: displayName,
+        subscriptionActive: subscriptionRaw is bool ? subscriptionRaw : true,
       );
     } catch (_) {
       await _sessionStorage.clear();
@@ -56,13 +59,25 @@ class AuthSessionController extends Notifier<AuthSessionState> {
     String? roleCode,
     required String userId,
     String? displayName,
+    bool subscriptionActive = true,
   }) {
     state = AuthSessionState(
       status: AuthSessionStatus.authenticated,
       roleCode: roleCode,
       userId: userId,
       displayName: displayName,
+      subscriptionActive: subscriptionActive,
     );
+  }
+
+  /// Updates the customer subscription flag and persists it for the next launch.
+  Future<void> setSubscriptionActive(bool active) async {
+    if (!state.isAuthenticated || state.roleCode == 'ServiceProvider') return;
+    if (state.subscriptionActive == active) return;
+    state = state.copyWith(subscriptionActive: active);
+    final profile = await _sessionStorage.getUserProfileJson() ?? <String, dynamic>{};
+    profile[SessionProfileFieldKeys.subscriptionActive] = active;
+    await _sessionStorage.saveUserProfileJson(profile);
   }
 
   Future<void> setSessionExpired() async {

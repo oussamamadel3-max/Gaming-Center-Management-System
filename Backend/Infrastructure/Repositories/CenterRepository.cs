@@ -16,4 +16,16 @@ public class CenterRepository : Repository<Center>, ICenterRepository
 
     public Task<bool> ExistsByNameAsync(string centerName, CancellationToken cancellationToken = default)
         => DbSet.AsNoTracking().AnyAsync(c => c.CenterName == centerName, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<int> SetSubscriptionWindowAsync(
+        Guid centerId,
+        DateTimeOffset startUtc,
+        DateTimeOffset endUtc,
+        CancellationToken cancellationToken = default)
+        => DbSet.Where(c => c.Id == centerId)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(c => c.SubscriptionStartUtc, startUtc)
+                .SetProperty(c => c.SubscriptionEndUtc, endUtc)
+                .SetProperty(c => c.UpdatedAt, DateTimeOffset.UtcNow), cancellationToken);
 }

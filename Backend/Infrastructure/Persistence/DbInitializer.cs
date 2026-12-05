@@ -56,16 +56,18 @@ public static class DbInitializer
         var centerOwnerPermissionNames = catalog
             .Select(c => c.Name)
             .Where(n => n != SystemPermissions.ServiceProvider.ManageCenters
-                        && n != SystemPermissions.Centers.Provision)
+                        && n != SystemPermissions.Centers.Provision
+                        && n != SystemPermissions.Accounts.Manage)
             .ToList();
 
         await EnsureRolePermissionsAsync(db, centerOwner.Id, centerOwnerPermissionNames);
         await EnsureRolePermissionsAsync(db, serviceProvider.Id, new[]
         {
             SystemPermissions.ServiceProvider.ManageCenters,
-            SystemPermissions.Centers.Provision,
-            SystemPermissions.Centers.View
+            SystemPermissions.Accounts.Manage
         });
+
+        await RemoveRolePermissionAsync(db, serviceProvider.Id, SystemPermissions.Centers.View);
 
         if (environment.IsDevelopment())
         {
@@ -142,6 +144,25 @@ public static class DbInitializer
         await db.SaveChangesAsync();
     }
 
+    /// <summary>
+    /// Drops a previously seeded role permission that the product no longer grants.
+    /// </summary>
+    private static async Task RemoveRolePermissionAsync(AppDbContext db, string roleId, string permissionName)
+    {
+        var permission = await db.Permissions.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Name == permissionName);
+        if (permission is null)
+            return;
+
+        var link = await db.RolePermissions
+            .FirstOrDefaultAsync(rp => rp.RoleId == roleId && rp.PermissionId == permission.Id);
+        if (link is null)
+            return;
+
+        db.RolePermissions.Remove(link);
+        await db.SaveChangesAsync();
+    }
+
     private static IReadOnlyList<(string Name, string DisplayName, string Module)> BuildPermissionCatalog()
     {
         return new List<(string, string, string)>
@@ -176,7 +197,8 @@ public static class DbInitializer
             (SystemPermissions.Reports.View, "View reports", SystemPermissions.Reports.Module),
             (SystemPermissions.Dashboard.View, "View dashboard", SystemPermissions.Dashboard.Module),
 
-            (SystemPermissions.ServiceProvider.ManageCenters, "Manage centers (service provider)", SystemPermissions.ServiceProvider.Module)
+            (SystemPermissions.ServiceProvider.ManageCenters, "Manage centers (service provider)", SystemPermissions.ServiceProvider.Module),
+            (SystemPermissions.Accounts.Manage, "Manage customer accounts", SystemPermissions.Accounts.Module)
         };
     }
 }

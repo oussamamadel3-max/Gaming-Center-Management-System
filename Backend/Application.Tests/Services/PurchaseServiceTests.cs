@@ -26,6 +26,7 @@ public class PurchaseServiceTests
     public async Task CreateAsync_NonPositiveAmount_ThrowsBadRequestException(decimal amount)
     {
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         var svc = new PurchaseService(uow.Object, CreateGate(Guid.NewGuid()));
 
         await Assert.ThrowsAsync<BadRequestException>(() => svc.CreateAsync(new CreatePurchaseRequest
@@ -42,6 +43,7 @@ public class PurchaseServiceTests
         var centerId = Guid.NewGuid();
         var purchases = new Mock<IPurchaseRepository>();
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.Purchases).Returns(purchases.Object);
 
         var svc = new PurchaseService(uow.Object, CreateGate(centerId));

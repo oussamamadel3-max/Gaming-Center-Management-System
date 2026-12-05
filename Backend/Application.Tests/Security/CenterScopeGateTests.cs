@@ -40,7 +40,7 @@ public class CenterScopeGateTests
     }
 
     [Fact]
-    public void EnsureCenterAccess_AllowsServiceProvider()
+    public void EnsureCenterAccess_RejectsServiceProvider()
     {
         var gate = new CenterScopeGate(new FakeCurrentUser
         {
@@ -49,7 +49,7 @@ public class CenterScopeGateTests
             CenterId = null
         });
 
-        gate.EnsureCenterAccess(Guid.NewGuid());
+        Assert.Throws<ForbiddenException>(() => gate.EnsureCenterAccess(Guid.NewGuid()));
     }
 
     [Fact]

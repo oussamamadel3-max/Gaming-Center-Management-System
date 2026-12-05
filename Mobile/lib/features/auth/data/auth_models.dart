@@ -23,6 +23,10 @@ class AuthUserDto {
     this.centerId,
     required this.isServiceProvider,
     this.permissions = const [],
+    this.createdAtUtc,
+    this.subscriptionStartUtc,
+    this.subscriptionEndUtc,
+    this.subscriptionActive = false,
   });
 
   final String id;
@@ -31,9 +35,15 @@ class AuthUserDto {
   final String? centerId;
   final bool isServiceProvider;
   final List<String> permissions;
+  final DateTime? createdAtUtc;
+  final DateTime? subscriptionStartUtc;
+  final DateTime? subscriptionEndUtc;
+  final bool subscriptionActive;
 
   factory AuthUserDto.fromJson(Map<String, dynamic> json) {
     final rawPerms = json['permissions'];
+    final start = _parseDate(json['subscriptionStartUtc']);
+    final end = _parseDate(json['subscriptionEndUtc']);
     return AuthUserDto(
       id: (json['id'] as String?) ?? '',
       userName: (json['userName'] as String?) ?? '',
@@ -43,7 +53,23 @@ class AuthUserDto {
       permissions: rawPerms is List
           ? rawPerms.whereType<String>().toList()
           : const [],
+      createdAtUtc: _parseDate(json['createdAtUtc']),
+      subscriptionStartUtc: start,
+      subscriptionEndUtc: end,
+      subscriptionActive: (json['subscriptionActive'] as bool?) ??
+          _windowOpen(start, end),
     );
+  }
+
+  static DateTime? _parseDate(Object? raw) {
+    if (raw is! String || raw.isEmpty) return null;
+    return DateTime.tryParse(raw)?.toUtc();
+  }
+
+  static bool _windowOpen(DateTime? start, DateTime? end) {
+    if (start == null || end == null) return false;
+    final now = DateTime.now().toUtc();
+    return !now.isBefore(start) && now.isBefore(end);
   }
 }
 

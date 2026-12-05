@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../config/app_core_config.dart';
 import '../session/auth_session_controller.dart';
+import '../session/auth_session_state.dart';
 import 'app_routes.dart';
 import 'guards/auth_guard.dart';
 import 'guards/role_guard.dart';
@@ -31,12 +32,16 @@ class AppRouterPages {
 /// rebuild never happens on its own (`DEF-19`).
 final appRouteObserver = RouteObserver<ModalRoute<void>>();
 
+/// Optional extra redirect after the auth guard, used for role and subscription landing.
+typedef SessionRedirect = String? Function(AuthSessionState session, String path);
+
 /// Builds GoRouter. Call from a Riverpod `Provider` in the host app.
 GoRouter createAppRouter({
   required Ref ref,
   required AppRouterPages pages,
   List<RouteBase> featureRoutes = const [],
   String initialLocation = AppRoutes.splash,
+  SessionRedirect? sessionRedirect,
 }) {
   final refreshListenable = GoRouterRefreshNotifier(ref);
   final config = ref.read(appCoreConfigProvider);
@@ -51,6 +56,9 @@ GoRouter createAppRouter({
 
       final authRedirect = authGuardRedirect(session, path);
       if (authRedirect != null) return authRedirect;
+
+      final scoped = sessionRedirect?.call(session, path);
+      if (scoped != null && scoped != path) return scoped;
 
       if (!roleGuardAllows(
         roleCode: session.roleCode,

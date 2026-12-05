@@ -19,7 +19,7 @@ public class DashboardService : IDashboardService
 
     public async Task<DashboardDto> GetDashboardAsync(DashboardRequest request, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var now = DateTimeOffset.UtcNow;
 
         DateTimeOffset fromUtc;

@@ -48,6 +48,7 @@ public class ReportServiceTests
             .ReturnsAsync(new[] { new OperationalExpense { Amount = 30m } });
 
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.GamingSessions).Returns(sessions.Object);
         uow.SetupGet(u => u.Sales).Returns(sales.Object);
         uow.SetupGet(u => u.Purchases).Returns(purchases.Object);
@@ -89,6 +90,7 @@ public class ReportServiceTests
             .ReturnsAsync(new[] { new OperationalExpense { Id = Guid.NewGuid(), Category = ExpenseCategory.Electricity, ExpenseDateTimeUtc = now, Amount = 10m } });
 
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.GamingSessions).Returns(sessions.Object);
         uow.SetupGet(u => u.Sales).Returns(sales.Object);
         uow.SetupGet(u => u.Purchases).Returns(purchases.Object);
@@ -130,6 +132,7 @@ public class ReportServiceTests
 
         var devices = new Mock<IDeviceRepository>();
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         uow.SetupGet(u => u.GamingSessions).Returns(sessions.Object);
         uow.SetupGet(u => u.Devices).Returns(devices.Object);
 
@@ -149,6 +152,7 @@ public class ReportServiceTests
     {
         var now = DateTimeOffset.UtcNow;
         var uow = new Mock<IUnitOfWork>();
+        TestSubscriptions.Allow(uow);
         var svc = new ReportService(uow.Object, CreateGate(Guid.NewGuid()));
 
         await Assert.ThrowsAsync<BadRequestException>(() => svc.GetSessionReportAsync(new DateRangeRequest

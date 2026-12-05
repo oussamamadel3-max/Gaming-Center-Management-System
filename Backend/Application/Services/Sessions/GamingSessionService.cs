@@ -21,7 +21,7 @@ public class GamingSessionService : IGamingSessionService
 
     public async Task<StartSessionResponse> StartAsync(Guid deviceId, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var device = await _unitOfWork.Devices.GetByIdForCenterAsync(deviceId, centerId, cancellationToken)
             ?? throw new NotFoundException("الجهاز", deviceId);
 
@@ -63,7 +63,7 @@ public class GamingSessionService : IGamingSessionService
 
     public async Task<GamingSessionDto> EndAsync(Guid sessionId, EndSessionRequest request, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var session = await _unitOfWork.GamingSessions.GetByIdForCenterAsync(sessionId, centerId, cancellationToken)
             ?? throw new NotFoundException("جلسة اللعب", sessionId);
 
@@ -96,7 +96,7 @@ public class GamingSessionService : IGamingSessionService
 
     public async Task<GamingSessionDto> GetByIdAsync(Guid sessionId, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var session = await _unitOfWork.GamingSessions.GetByIdForCenterAsync(sessionId, centerId, cancellationToken)
             ?? throw new NotFoundException("جلسة اللعب", sessionId);
 
@@ -109,7 +109,7 @@ public class GamingSessionService : IGamingSessionService
     /// </summary>
     public async Task<IReadOnlyList<ActiveSessionDto>> GetActiveSessionsAsync(CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var sessions = await _unitOfWork.GamingSessions.GetActiveSessionsByCenterAsync(centerId, cancellationToken);
         var now = DateTimeOffset.UtcNow;
 
@@ -143,7 +143,7 @@ public class GamingSessionService : IGamingSessionService
         SessionFilter? filter = null,
         CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         if (filter?.FromUtc is not null && filter.ToUtc is not null && filter.ToUtc < filter.FromUtc)
             throw new BadRequestException("تاريخ النهاية يجب أن يكون بعد أو يساوي تاريخ البداية.");
 

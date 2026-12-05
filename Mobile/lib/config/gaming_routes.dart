@@ -36,4 +36,14 @@ abstract final class GamingRoutes {
   static const ledger = '/home/ledger';
 
   static const reports = '/home/reports';
+
+  static const accounts = '/home/accounts';
+  static const accountCreate = '/home/accounts/new';
+  static String accountDetail(String userId) => '/home/accounts/$userId';
+  static String subscriptionRenew(String userId) =>
+      '/home/accounts/$userId/renew';
+
+  static const profile = '/home/profile';
+  static const changePassword = '/home/change-password';
+  static const subscriptionExpired = '/home/subscription-expired';
 }

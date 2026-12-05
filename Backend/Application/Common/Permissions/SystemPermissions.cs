@@ -75,4 +75,13 @@ public static class SystemPermissions
         public const string Module = "ServiceProvider";
         public const string ManageCenters = "ServiceProvider.ManageCenters";
     }
+
+    /// <summary>
+    /// Customer-account administration. Granted only to the system owner (ServiceProvider role).
+    /// </summary>
+    public static class Accounts
+    {
+        public const string Module = "Accounts";
+        public const string Manage = "Accounts.Manage";
+    }
 }

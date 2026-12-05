@@ -4,8 +4,16 @@ import '../../errors/exceptions/api_exception.dart';
 import '../../errors/models/api_error_model.dart';
 
 class ErrorInterceptor extends Interceptor {
+  ErrorInterceptor({this.onSubscriptionInactive});
+
+  final void Function()? onSubscriptionInactive;
+
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
+    final data = err.response?.data;
+    if (data is Map && data['code'] == 'SUBSCRIPTION_INACTIVE') {
+      onSubscriptionInactive?.call();
+    }
     final mapped = _mapDioException(err);
     handler.next(err.copyWith(error: mapped));
   }

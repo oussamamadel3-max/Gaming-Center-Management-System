@@ -22,7 +22,7 @@ public class SaleService : ISaleService
 
     public async Task<SaleDto> CreateAsync(CreateSaleRequest request, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
 
         if (request.Items is null || request.Items.Count == 0)
             throw new BadRequestException("يجب إضافة عنصر بيع واحد على الأقل.");
@@ -82,7 +82,7 @@ public class SaleService : ISaleService
 
     public async Task<SaleDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var sale = await _unitOfWork.Sales.GetByIdForCenterAsync(id, centerId, cancellationToken)
             ?? throw new NotFoundException("عملية البيع", id);
         return MapSale(sale);
@@ -90,7 +90,7 @@ public class SaleService : ISaleService
 
     public async Task<IReadOnlyList<SaleDto>> ListAsync(DateTimeOffset? fromUtc = null, DateTimeOffset? toUtc = null, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var from = fromUtc ?? DateTimeOffset.UtcNow.AddDays(-30);
         var to = toUtc ?? DateTimeOffset.UtcNow;
         var sales = await _unitOfWork.Sales.GetByCenterInRangeAsync(centerId, from, to, cancellationToken);
@@ -99,7 +99,7 @@ public class SaleService : ISaleService
 
     public async Task<IReadOnlyList<ItemSuggestionDto>> SuggestItemsAsync(string prefix, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         if (string.IsNullOrWhiteSpace(prefix))
             return Array.Empty<ItemSuggestionDto>();
 

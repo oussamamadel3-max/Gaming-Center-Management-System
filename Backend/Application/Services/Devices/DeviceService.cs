@@ -22,7 +22,7 @@ public class DeviceService : IDeviceService
 
     public async Task<DeviceDto> CreateAsync(CreateDeviceRequest request, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
 
         if (request.Status == DeviceStatus.Busy)
             throw new BadRequestException("لا يمكن إنشاء جهاز بحالة مشغول.");
@@ -49,7 +49,7 @@ public class DeviceService : IDeviceService
 
     public async Task<DeviceDto> UpdateAsync(Guid id, UpdateDeviceRequest request, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var device = await _unitOfWork.Devices.GetByIdForCenterAsync(id, centerId, cancellationToken)
             ?? throw new NotFoundException("الجهاز", id);
 
@@ -68,7 +68,7 @@ public class DeviceService : IDeviceService
 
     public async Task<DeviceDto> ChangeStatusAsync(Guid id, ChangeDeviceStatusRequest request, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var device = await _unitOfWork.Devices.GetByIdForCenterAsync(id, centerId, cancellationToken)
             ?? throw new NotFoundException("الجهاز", id);
 
@@ -91,7 +91,7 @@ public class DeviceService : IDeviceService
 
     public async Task<DeviceDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var device = await _unitOfWork.Devices.GetByIdForCenterAsync(id, centerId, cancellationToken)
             ?? throw new NotFoundException("الجهاز", id);
         return device.Adapt<DeviceDto>();
@@ -99,7 +99,7 @@ public class DeviceService : IDeviceService
 
     public async Task<IReadOnlyList<DeviceDto>> ListAsync(DeviceFilter? filter = null, CancellationToken cancellationToken = default)
     {
-        var centerId = _centerScopeGate.RequireCenterId();
+        var centerId = await OperationalCenter.RequireAsync(_centerScopeGate, _unitOfWork, cancellationToken);
         var devices = await _unitOfWork.Devices.GetDevicesByCenterAsync(centerId, filter?.Status, cancellationToken);
 
         IEnumerable<Device> query = devices;

@@ -14,15 +14,16 @@ public sealed class CenterScopeGate
         _currentUser = currentUser;
     }
 
+    /// <summary>
+    /// Rejects access to a center the caller does not own.
+    /// The system owner is rejected as well: this role manages accounts only.
+    /// </summary>
     public void EnsureCenterAccess(Guid centerId)
     {
-        if (_currentUser.IsServiceProvider)
-            return;
-
         if (!_currentUser.IsAuthenticated)
             throw new UnauthorizedAppException();
 
-        if (_currentUser.CenterId is null || _currentUser.CenterId.Value != centerId)
+        if (_currentUser.IsServiceProvider || _currentUser.CenterId is null || _currentUser.CenterId.Value != centerId)
             throw new ForbiddenException("غير مصرح بالوصول إلى بيانات هذا المركز.");
     }
 

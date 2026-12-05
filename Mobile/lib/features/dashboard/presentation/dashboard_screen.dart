@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../config/gaming_routes.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/widgets/my_empty_state.dart';
 import '../../../shared/design/gaming_design.dart';
@@ -136,6 +137,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                   ? null
                                   : () => controller.load(refresh: true),
                               icon: const Icon(Icons.refresh_rounded, color: GcColors.text),
+                            ),
+                            IconButton(
+                              tooltip: 'الملف الشخصي',
+                              onPressed: () => context.push(GamingRoutes.profile),
+                              icon: const Icon(Icons.person_outline_rounded, color: GcColors.text),
                             ),
                             IconButton(
                               tooltip: 'تسجيل الخروج',

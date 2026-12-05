@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'app/account_navigation.dart';
 import 'app/gaming_feature_routes.dart';
 import 'config/gaming_center_endpoints.dart';
 import 'core/config/app_core_config.dart';
@@ -43,6 +44,7 @@ final _goRouterProvider = Provider<GoRouter>((ref) {
       sessionExpired: SessionExpiredScreen.builder,
     ),
     featureRoutes: buildGamingFeatureRoutes(),
+    sessionRedirect: accountSessionRedirect,
   );
 });
 

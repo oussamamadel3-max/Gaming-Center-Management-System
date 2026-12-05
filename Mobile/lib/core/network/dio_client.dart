@@ -12,6 +12,7 @@ class DioClientSetup {
     required AppCoreConfig config,
     required SessionStorage sessionStorage,
     required Future<void> Function() onSessionExpired,
+    void Function()? onSubscriptionInactive,
   }) {
     final dio = Dio(
       BaseOptions(
@@ -42,7 +43,7 @@ class DioClientSetup {
         onSessionExpired: onSessionExpired,
       ),
       if (kDebugMode) prettyLogInterceptor,
-      ErrorInterceptor(),
+      ErrorInterceptor(onSubscriptionInactive: onSubscriptionInactive),
     ]);
 
     return dio;
