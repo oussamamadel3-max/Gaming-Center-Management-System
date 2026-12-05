@@ -43,7 +43,8 @@ void main() {
     );
     expect(providerLogin.statusCode, 200, reason: providerLogin.body);
     final providerToken =
-        (jsonDecode(providerLogin.body) as Map)['data']['accessToken'] as String;
+        (jsonDecode(providerLogin.body) as Map)['data']['accessToken']
+            as String;
 
     final suffix = DateTime.now().millisecondsSinceEpoch.toRadixString(16);
     ownerUser = 'owner_e2e_$suffix';
