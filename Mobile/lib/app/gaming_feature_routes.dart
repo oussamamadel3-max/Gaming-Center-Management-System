@@ -2,9 +2,8 @@ import 'package:go_router/go_router.dart';
 
 import '../features/devices/presentation/device_detail_screen.dart';
 import '../features/devices/presentation/devices_list_screen.dart';
-import '../features/expenses/presentation/expenses_screen.dart';
 import '../features/ledger/presentation/ledger_screen.dart';
-import '../features/purchases/presentation/purchases_screen.dart';
+import '../features/purchases/presentation/purchases_expenses_screen.dart';
 import '../features/reports/presentation/reports_screen.dart';
 import '../features/sales/presentation/sale_form_screen.dart';
 import '../features/sales/presentation/sales_history_screen.dart';
@@ -41,11 +40,7 @@ List<RouteBase> buildGamingFeatureRoutes() => [
   ),
   GoRoute(
     path: 'purchases',
-    builder: PurchasesScreen.builder,
-  ),
-  GoRoute(
-    path: 'expenses',
-    builder: ExpensesScreen.builder,
+    builder: PurchasesExpensesScreen.builder,
   ),
   GoRoute(
     path: 'ledger',

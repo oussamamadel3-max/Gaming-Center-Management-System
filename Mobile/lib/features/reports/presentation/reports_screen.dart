@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/result/result.dart';
 import '../../../core/widgets/my_empty_state.dart';
+import '../../../shared/design/gaming_design.dart';
 import '../../../shared/gaming_formatters.dart';
 import '../application/report_providers.dart';
 
@@ -18,6 +19,7 @@ class ReportsUiState {
     this.sales,
     this.outgoings,
     this.profit,
+    this.summary,
     this.errorMessage,
   });
 
@@ -30,6 +32,13 @@ class ReportsUiState {
   final SalesReportDto? sales;
   final OutgoingsReportDto? outgoings;
   final ProfitReportDto? profit;
+
+  /// Income/outgoings/net-profit summary, fetched alongside [kind]'s own
+  /// detail (via the same existing `profit` report endpoint) regardless of
+  /// which report type is selected, so the "ملخص الأداء" panel shows for
+  /// all four report kinds, matching the HTML reference. Not fetched twice
+  /// when `kind == ReportKind.profit` — [profit] is reused for both.
+  final ProfitReportDto? summary;
   final String? errorMessage;
 }
 
@@ -59,6 +68,14 @@ class ReportsController extends Notifier<ReportsUiState> {
     );
     final range = _range;
     final useCases = ref.read(reportUseCasesProvider);
+
+    // Always fetch the income/outgoings/net-profit summary, regardless of
+    // the selected report kind, so "ملخص الأداء" shows on every report type.
+    final summaryResult = await useCases.profit(range.from, range.to);
+    final summary = summaryResult is Success<ProfitReportDto>
+        ? summaryResult.data
+        : null;
+
     switch (state.kind) {
       case ReportKind.sessions:
         final r = await useCases.sessions(range.from, range.to);
@@ -69,12 +86,14 @@ class ReportsController extends Notifier<ReportsUiState> {
                 customFrom: state.customFrom,
                 customTo: state.customTo,
                 sessions: r.data,
+                summary: summary,
               )
             : ReportsUiState(
                 kind: state.kind,
                 period: state.period,
                 customFrom: state.customFrom,
                 customTo: state.customTo,
+                summary: summary,
                 errorMessage: (r as Failure_<SessionReportDto>).failure.message,
               );
       case ReportKind.sales:
@@ -86,12 +105,14 @@ class ReportsController extends Notifier<ReportsUiState> {
                 customFrom: state.customFrom,
                 customTo: state.customTo,
                 sales: r.data,
+                summary: summary,
               )
             : ReportsUiState(
                 kind: state.kind,
                 period: state.period,
                 customFrom: state.customFrom,
                 customTo: state.customTo,
+                summary: summary,
                 errorMessage: (r as Failure_<SalesReportDto>).failure.message,
               );
       case ReportKind.outgoings:
@@ -103,6 +124,27 @@ class ReportsController extends Notifier<ReportsUiState> {
                 customFrom: state.customFrom,
                 customTo: state.customTo,
                 outgoings: r.data,
+                summary: summary,
+              )
+            : ReportsUiState(
+                kind: state.kind,
+                period: state.period,
+                customFrom: state.customFrom,
+                customTo: state.customTo,
+                summary: summary,
+                errorMessage:
+                    (r as Failure_<OutgoingsReportDto>).failure.message,
+              );
+      case ReportKind.profit:
+        // Same endpoint as the summary fetch above — reuse it, no double fetch.
+        state = summaryResult is Success<ProfitReportDto>
+            ? ReportsUiState(
+                kind: state.kind,
+                period: state.period,
+                customFrom: state.customFrom,
+                customTo: state.customTo,
+                profit: summaryResult.data,
+                summary: summaryResult.data,
               )
             : ReportsUiState(
                 kind: state.kind,
@@ -110,24 +152,7 @@ class ReportsController extends Notifier<ReportsUiState> {
                 customFrom: state.customFrom,
                 customTo: state.customTo,
                 errorMessage:
-                    (r as Failure_<OutgoingsReportDto>).failure.message,
-              );
-      case ReportKind.profit:
-        final r = await useCases.profit(range.from, range.to);
-        state = r is Success<ProfitReportDto>
-            ? ReportsUiState(
-                kind: state.kind,
-                period: state.period,
-                customFrom: state.customFrom,
-                customTo: state.customTo,
-                profit: r.data,
-              )
-            : ReportsUiState(
-                kind: state.kind,
-                period: state.period,
-                customFrom: state.customFrom,
-                customTo: state.customTo,
-                errorMessage: (r as Failure_<ProfitReportDto>).failure.message,
+                    (summaryResult as Failure_<ProfitReportDto>).failure.message,
               );
     }
   }
@@ -166,6 +191,12 @@ class ReportsController extends Notifier<ReportsUiState> {
 final reportsControllerProvider =
     NotifierProvider<ReportsController, ReportsUiState>(ReportsController.new);
 
+/// Reports screen (`FR-020`–`FR-023`). Matches the HTML reference: the
+/// "ملخص الأداء" (income/outgoings/net-profit) summary panel always shows,
+/// regardless of the selected report type — [ReportsController.load] fetches
+/// it via the existing profit-report endpoint alongside whichever report
+/// kind is selected (reusing the same call when the kind is itself profit,
+/// so no endpoint is ever called twice for one `load()`).
 class ReportsScreen extends ConsumerWidget {
   const ReportsScreen({super.key});
 
@@ -178,80 +209,99 @@ class ReportsScreen extends ConsumerWidget {
     final controller = ref.read(reportsControllerProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('التقارير')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+      backgroundColor: GcColors.bg,
+      bottomNavigationBar: const GcFloatingNav(index: 4),
+      body: GcBackground(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
-              for (final k in ReportKind.values)
-                ChoiceChip(
-                  label: Text(k.labelAr),
-                  selected: state.kind == k,
-                  onSelected: (_) => controller.setKind(k),
+              const GcHeaderRow(
+                title: 'التقارير',
+                subtitle: 'ملخص الأداء وتقارير مفصّلة',
+              ),
+              const SizedBox(height: 12),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: GcChipsRow(
+                  chips: [
+                    for (final k in ReportKind.values)
+                      GcChipData(
+                        label: k.labelAr,
+                        selected: state.kind == k,
+                        onTap: () => controller.setKind(k),
+                      ),
+                  ],
                 ),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: GcChipsRow(
+                  chips: [
+                    for (final p in ReportPeriod.values)
+                      GcChipData(
+                        label: p.labelAr,
+                        selected: state.period == p,
+                        onTap: () async {
+                          if (p == ReportPeriod.custom) {
+                            final now = DateTime.now();
+                            final range = await showDateRangePicker(
+                              context: context,
+                              firstDate: DateTime(now.year - 5),
+                              lastDate: DateTime(now.year + 1),
+                              initialDateRange: DateTimeRange(
+                                start: now.subtract(const Duration(days: 7)),
+                                end: now,
+                              ),
+                            );
+                            if (range != null) {
+                              await controller.setCustom(
+                                DateTime.utc(
+                                  range.start.year,
+                                  range.start.month,
+                                  range.start.day,
+                                ),
+                                DateTime.utc(
+                                  range.end.year,
+                                  range.end.month,
+                                  range.end.day,
+                                  23,
+                                  59,
+                                  59,
+                                ),
+                              );
+                            }
+                          } else {
+                            controller.setPeriod(p);
+                          }
+                        },
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              if (state.isLoading)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              else if (state.errorMessage != null)
+                MyEmptyState.error(
+                  subtitle: state.errorMessage!,
+                  onRetry: controller.load,
+                  size: MyEmptySize.md,
+                )
+              else ...[
+                if (state.summary != null) _SummaryPanel(profit: state.summary!),
+                const SizedBox(height: 16),
+                ..._body(state),
+              ],
             ],
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final p in ReportPeriod.values)
-                ChoiceChip(
-                  label: Text(p.labelAr),
-                  selected: state.period == p,
-                  onSelected: (_) async {
-                    if (p == ReportPeriod.custom) {
-                      final now = DateTime.now();
-                      final range = await showDateRangePicker(
-                        context: context,
-                        firstDate: DateTime(now.year - 5),
-                        lastDate: DateTime(now.year + 1),
-                        initialDateRange: DateTimeRange(
-                          start: now.subtract(const Duration(days: 7)),
-                          end: now,
-                        ),
-                      );
-                      if (range != null) {
-                        await controller.setCustom(
-                          DateTime.utc(
-                            range.start.year,
-                            range.start.month,
-                            range.start.day,
-                          ),
-                          DateTime.utc(
-                            range.end.year,
-                            range.end.month,
-                            range.end.day,
-                            23,
-                            59,
-                            59,
-                          ),
-                        );
-                      }
-                    } else {
-                      controller.setPeriod(p);
-                    }
-                  },
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          if (state.isLoading)
-            const Center(child: Padding(
-              padding: EdgeInsets.all(24),
-              child: CircularProgressIndicator(),
-            ))
-          else if (state.errorMessage != null)
-            MyEmptyState.error(
-              subtitle: state.errorMessage!,
-              onRetry: controller.load,
-            )
-          else
-            ..._body(state),
-        ],
+        ),
       ),
     );
   }
@@ -265,11 +315,24 @@ class ReportsScreen extends ConsumerWidget {
           _line('إيراد اللعب', GamingFormatters.money(s.totalPlayRevenue)),
           const SizedBox(height: 8),
           ...s.byDevice.map(
-            (d) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(d.deviceName),
-              subtitle: Text('${d.count} جلسة'),
-              trailing: Text(GamingFormatters.money(d.revenue)),
+            (d) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: GcListCard(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(d.deviceName, style: gcText(size: 13.5, weight: FontWeight.w700)),
+                          Text('${d.count} جلسة', style: gcText(size: 11, color: GcColors.muted)),
+                        ],
+                      ),
+                    ),
+                    Text(GamingFormatters.money(d.revenue), style: gcText(size: 13, weight: FontWeight.w700)),
+                  ],
+                ),
+              ),
             ),
           ),
         ];
@@ -281,10 +344,16 @@ class ReportsScreen extends ConsumerWidget {
           _line('مستقلة', GamingFormatters.money(s.independentSales)),
           const SizedBox(height: 8),
           ...s.byCategory.map(
-            (c) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(c.category),
-              trailing: Text(GamingFormatters.money(c.amount)),
+            (c) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: GcListCard(
+                child: Row(
+                  children: [
+                    Expanded(child: Text(c.category, style: gcText(size: 13.5, weight: FontWeight.w600))),
+                    Text(GamingFormatters.money(c.amount), style: gcText(size: 13, weight: FontWeight.w700)),
+                  ],
+                ),
+              ),
             ),
           ),
         ];
@@ -313,9 +382,72 @@ class ReportsScreen extends ConsumerWidget {
     padding: const EdgeInsets.only(bottom: 8),
     child: Row(
       children: [
-        Expanded(child: Text(label)),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+        Expanded(child: Text(label, style: gcText(size: 13, color: GcColors.muted))),
+        Text(value, style: gcText(size: 13.5, weight: FontWeight.w700)),
       ],
     ),
   );
+}
+
+class _SummaryPanel extends StatelessWidget {
+  const _SummaryPanel({required this.profit});
+
+  final ProfitReportDto profit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: GcColors.brand,
+      ),
+      child: Column(
+        children: [
+          Text('ملخص الأداء', style: gcText(size: 15, weight: FontWeight.w700, color: Colors.white)),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _SummaryItem(
+                  label: 'الوارد',
+                  value: GamingFormatters.money(profit.totalIncome),
+                ),
+              ),
+              Expanded(
+                child: _SummaryItem(
+                  label: 'الصادر',
+                  value: GamingFormatters.money(profit.totalOutgoings),
+                ),
+              ),
+              Expanded(
+                child: _SummaryItem(
+                  label: 'صافي الربح',
+                  value: GamingFormatters.money(profit.netProfit),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryItem extends StatelessWidget {
+  const _SummaryItem({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(value, style: gcText(size: 15, weight: FontWeight.w800, color: Colors.white)),
+        const SizedBox(height: 2),
+        Text(label, style: gcText(size: 11, color: Colors.white70)),
+      ],
+    );
+  }
 }

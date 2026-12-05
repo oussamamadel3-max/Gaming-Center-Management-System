@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../config/gaming_routes.dart';
 import '../../../core/widgets/my_empty_state.dart';
+import '../../../shared/design/gaming_design.dart';
 import '../application/device_providers.dart';
 import 'device_formatters.dart';
 import 'devices_list_controller.dart';
@@ -51,92 +52,75 @@ class DevicesListScreen extends ConsumerWidget {
     final controller = ref.read(devicesListControllerProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('الأجهزة'),
-        actions: [
-          IconButton(
-            tooltip: 'تحديث',
-            onPressed: state.isLoading
-                ? null
-                : () => controller.load(refresh: true),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addDevice(context, ref),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('إضافة جهاز'),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Column(
-              children: [
-                TextField(
-                  onChanged: controller.setSearch,
-                  onSubmitted: (_) => controller.applySearch(),
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: 'بحث بالاسم / الرقم',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: IconButton(
-                      onPressed: controller.applySearch,
-                      icon: const Icon(Icons.arrow_forward_rounded),
+      backgroundColor: GcColors.bg,
+      bottomNavigationBar: const GcFloatingNav(index: 1),
+      body: GcBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    GcHeaderRow(
+                      title: 'الأجهزة',
+                      subtitle: 'إدارة أجهزة PlayStation و PC',
+                      action: GcHeaderButton(
+                        label: '＋ إضافة جهاز',
+                        onPressed: () => _addDevice(context, ref),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                    GcSearchField(
+                      hintText: '⌕ ابحث باسم الجهاز...',
+                      onChanged: controller.setSearch,
+                    ),
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: GcChipsRow(
+                        chips: [
+                          GcChipData(
+                            label: 'الكل · ${state.devices.length}',
+                            selected: state.statusFilter == null && state.typeFilter == null,
+                            onTap: controller.clearFilters,
+                          ),
+                          for (final s in DeviceStatus.values)
+                            GcChipData(
+                              label: s.labelAr,
+                              selected: state.statusFilter == s,
+                              onTap: () => controller.setStatusFilter(
+                                state.statusFilter == s ? null : s,
+                              ),
+                            ),
+                          for (final t in DeviceType.values)
+                            GcChipData(
+                              label: t.labelAr,
+                              selected: state.typeFilter == t,
+                              onTap: () => controller.setTypeFilter(
+                                state.typeFilter == t ? null : t,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                // `Wrap` (not a horizontally-scrolling `Row`): on a narrow
-                // phone width the chips reflow onto a second line instead of
-                // being cut off at the screen edge (`DEF-17`).
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      FilterChip(
-                        label: const Text('الكل'),
-                        selected:
-                            state.statusFilter == null &&
-                            state.typeFilter == null,
-                        onSelected: (_) => controller.clearFilters(),
-                      ),
-                      ...DeviceStatus.values.map(
-                        (s) => FilterChip(
-                          label: Text(s.labelAr),
-                          selected: state.statusFilter == s,
-                          onSelected: (selected) =>
-                              controller.setStatusFilter(selected ? s : null),
-                        ),
-                      ),
-                      ...DeviceType.values.map(
-                        (t) => FilterChip(
-                          label: Text(t.labelAr),
-                          selected: state.typeFilter == t,
-                          onSelected: (selected) =>
-                              controller.setTypeFilter(selected ? t : null),
-                        ),
-                      ),
-                    ],
-                  ),
+              ),
+              Expanded(
+                child: _DevicesBody(
+                  state: state,
+                  onRetry: () => controller.load(),
+                  onRefresh: () => controller.load(refresh: true),
+                  onClearFilters: controller.clearFilters,
+                  onAdd: () => _addDevice(context, ref),
+                  onOpen: (id) => context.push(GamingRoutes.deviceDetail(id)),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          Expanded(
-            child: _DevicesBody(
-              state: state,
-              onRetry: () => controller.load(),
-              onRefresh: () => controller.load(refresh: true),
-              onClearFilters: controller.clearFilters,
-              onAdd: () => _addDevice(context, ref),
-              onOpen: (id) => context.push(GamingRoutes.deviceDetail(id)),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -169,7 +153,7 @@ class _DevicesBody extends StatelessWidget {
       return MyEmptyState.error(
         subtitle: state.errorMessage!,
         onRetry: onRetry,
-        size: MyEmptySize.lg,
+        size: MyEmptySize.md,
       );
     }
 
@@ -181,7 +165,7 @@ class _DevicesBody extends StatelessWidget {
           subtitle: 'جرّب تغيير البحث أو عوامل التصفية',
           primaryActionLabel: 'مسح التصفية',
           onPrimaryAction: onClearFilters,
-          size: MyEmptySize.lg,
+          size: MyEmptySize.md,
         );
       }
       return MyEmptyState(
@@ -190,7 +174,7 @@ class _DevicesBody extends StatelessWidget {
         subtitle: 'أضف جهازك الأول لبدء إدارة الجلسات',
         primaryActionLabel: 'إضافة جهاز',
         onPrimaryAction: onAdd,
-        size: MyEmptySize.lg,
+        size: MyEmptySize.md,
       );
     }
 
@@ -227,65 +211,46 @@ class _DeviceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: theme.colorScheme.primaryContainer,
-                child: Icon(
-                  device.deviceType == DeviceType.pc
-                      ? Icons.computer_rounded
-                      : Icons.sports_esports_rounded,
-                  color: theme.colorScheme.onPrimaryContainer,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      device.name,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${device.deviceType.labelAr} · ${DeviceFormatters.money(device.indicativeHourlyRate)}/ساعة',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    if (device.status == DeviceStatus.busy && active != null) ...[
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.timer_outlined,
-                            size: 16,
-                            color: Colors.orange.shade800,
-                          ),
-                          const SizedBox(width: 4),
-                          ElapsedTimerText(session: active!),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              DeviceStatusChip(status: device.status),
-            ],
+    return GcListCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          GcIconBadge(
+            emoji: device.deviceType == DeviceType.pc ? '🖥️' : '🎮',
+            color: GcColors.blue,
           ),
-        ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(device.name, style: gcText(size: 14.5, weight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                Text(
+                  '${device.deviceType.labelAr} · سعر الساعة الاسترشادي',
+                  style: gcText(size: 11.5, color: GcColors.muted),
+                ),
+                Text(
+                  '${DeviceFormatters.money(device.indicativeHourlyRate)} / ساعة',
+                  style: gcText(size: 12.5, weight: FontWeight.w600, color: GcColors.blue),
+                ),
+                if (device.status == DeviceStatus.busy && active != null) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      const Icon(Icons.timer_outlined, size: 14, color: GcColors.orange),
+                      const SizedBox(width: 4),
+                      ElapsedTimerText(session: active!),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          DeviceStatusChip(status: device.status),
+          const Icon(Icons.chevron_left_rounded, color: GcColors.muted),
+        ],
       ),
     );
   }

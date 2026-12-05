@@ -21,6 +21,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginTitle => 'Sign In';
 
   @override
+  String get loginWelcomeBack => 'Welcome back';
+
+  @override
+  String get loginWelcomeSubtitle => 'Sign in to manage your gaming center';
+
+  @override
   String get loginUsername => 'Username';
 
   @override

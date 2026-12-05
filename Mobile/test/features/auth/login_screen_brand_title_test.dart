@@ -10,6 +10,13 @@
 // key (ar: 'مركز الألعاب', en: 'Gaming Center') and rendering
 // `l10n.loginBrandTitle` instead of the literal, so the whole screen now
 // follows one locale consistently in both directions.
+//
+// Updated for the HTML-matched redesign (`new-design` branch, 2026-12-04):
+// the headline/sub-headline copy changed from `loginBrandTitle`/`loginTitle`
+// to `loginWelcomeBack`/`loginWelcomeSubtitle` ("مرحباً بعودتك" / "Welcome
+// back"), but both remain localized ARB keys rendered via `l10n.*`, so the
+// DEF-22 guarantee (no hardcoded-locale text on this screen) still holds —
+// this test now asserts it against the new copy.
 import 'package:app_core/core/errors/failures/failure.dart';
 import 'package:app_core/core/errors/result/result.dart';
 import 'package:app_core/core/session/auth_session_controller.dart';
@@ -76,30 +83,31 @@ Widget _buildTestApp(Locale locale) {
 
 void main() {
   testWidgets(
-    'Login brand title follows the Arabic locale, matching the rest of the screen (DEF-22 regression)',
+    'Login welcome headline follows the Arabic locale, matching the rest of the screen (DEF-22 regression)',
     (tester) async {
       await tester.pumpWidget(_buildTestApp(const Locale('ar')));
       await tester.pumpAndSettle();
 
-      expect(find.text('مركز الألعاب'), findsOneWidget);
-      expect(find.text('تسجيل الدخول'), findsOneWidget);
+      expect(find.text('مرحباً بعودتك'), findsOneWidget);
+      expect(find.text('سجّل الدخول لإدارة مركز الألعاب الخاص بك'), findsOneWidget);
     },
   );
 
   testWidgets(
-    'Login brand title follows the English locale instead of staying hardcoded Arabic (DEF-22 regression)',
+    'Login welcome headline follows the English locale instead of staying hardcoded Arabic (DEF-22 regression)',
     (tester) async {
       await tester.pumpWidget(_buildTestApp(const Locale('en')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Gaming Center'), findsOneWidget);
-      expect(find.text('Sign In'), findsWidgets);
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Sign in to manage your gaming center'), findsOneWidget);
       expect(
-        find.text('مركز الألعاب'),
+        find.text('مرحباً بعودتك'),
         findsNothing,
         reason:
-            'DEF-22: the brand title must follow the active locale, not '
-            'stay hardcoded Arabic while the rest of the screen is English.',
+            'DEF-22: the welcome headline must follow the active locale, '
+            'not stay hardcoded Arabic while the rest of the screen is '
+            'English.',
       );
     },
   );

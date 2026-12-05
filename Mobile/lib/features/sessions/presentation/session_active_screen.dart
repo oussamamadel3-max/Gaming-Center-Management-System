@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../config/gaming_routes.dart';
 import '../../../core/widgets/my_empty_state.dart';
+import '../../../shared/design/gaming_design.dart';
+import '../application/session_providers.dart';
 import 'session_active_controller.dart';
 import 'session_formatters.dart';
 import 'widgets/session_elapsed_timer.dart';
@@ -77,155 +79,163 @@ class _SessionActiveScreenState extends ConsumerState<SessionActiveScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(sessionActiveControllerProvider(widget.deviceId));
-    final theme = Theme.of(context);
     final active = state.activeSession;
 
     if (state.isLoading) {
       return Scaffold(
-        appBar: AppBar(title: const Text('جلسة اللعب')),
+        backgroundColor: GcColors.bg,
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (state.errorMessage != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('جلسة اللعب')),
-        body: MyEmptyState.error(
-          subtitle: state.errorMessage!,
-          onRetry: () => ref
-              .read(sessionActiveControllerProvider(widget.deviceId).notifier)
-              .load(),
-          size: MyEmptySize.lg,
+        backgroundColor: GcColors.bg,
+        body: GcBackground(
+          child: SafeArea(
+            child: MyEmptyState.error(
+              subtitle: state.errorMessage!,
+              onRetry: () => ref
+                  .read(sessionActiveControllerProvider(widget.deviceId).notifier)
+                  .load(),
+              size: MyEmptySize.lg,
+            ),
+          ),
         ),
       );
     }
 
-    final title = active?.deviceName.isNotEmpty == true
-        ? active!.deviceName
-        : 'جلسة اللعب';
-
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: RefreshIndicator(
-        onRefresh: () => ref
-            .read(sessionActiveControllerProvider(widget.deviceId).notifier)
-            .load(),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-          children: [
-            if (state.hasActiveSession && active != null) ...[
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+      backgroundColor: GcColors.bg,
+      body: GcBackground(
+        child: SafeArea(
+          child: RefreshIndicator(
+            onRefresh: () => ref
+                .read(sessionActiveControllerProvider(widget.deviceId).notifier)
+                .load(),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              children: [
+                TextButton.icon(
+                  onPressed: () => context.pop(),
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                  label: const Text('رجوع للجهاز'),
+                ),
+                if (state.hasActiveSession && active != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(color: const Color(0xFF30406E)),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF131B3E), Color(0xFF0B1026)],
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        GcIconBadge(
+                          emoji: active.deviceType == DeviceType.pc ? '🖥️' : '🎮',
+                          color: GcColors.orange,
+                          size: 56,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          active.deviceName.isNotEmpty ? active.deviceName : 'جلسة اللعب',
+                          style: gcText(size: 20, weight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(active.deviceType.labelAr, style: gcText(size: 12.5, color: GcColors.muted)),
+                        const SizedBox(height: 14),
+                        SessionElapsedTimer(session: active),
+                        const SizedBox(height: 4),
+                        Text('الوقت المنقضي', style: gcText(size: 11, color: GcColors.muted)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
                     children: [
-                      Text(
-                        'جلسة نشطة',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        active.deviceType.labelAr,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'الوقت المنقضي',
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      Center(child: SessionElapsedTimer(session: active)),
-                      const SizedBox(height: 12),
-                      Text(
-                        'سعر الساعة الاسترشادي: ${SessionFormatters.money(active.indicativeHourlyRate)} / ساعة',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                      GcMiniMetric(
+                        label: 'سعر الساعة الاسترشادي',
+                        value: '${SessionFormatters.money(active.indicativeHourlyRate)} / ساعة',
                       ),
                     ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'إنهاء الجلسة',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                // Manual, never formula-driven, pricing (`BR-006`) — the
-                // rule ID itself must never appear in user-facing copy
-                // (`DEF-18`).
-                'أدخل تكلفة اللعب النهائية (USD) — إدخال يدوي.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _costController,
-                focusNode: _costFocus,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () => context.push(
+                      GamingRoutes.saleNewForSession(active.sessionId),
+                    ),
+                    icon: const Icon(Icons.add_shopping_cart_rounded),
+                    label: const Text('إضافة بيع لهذه الجلسة'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  Text('إنهاء الجلسة', style: gcText(size: 16, weight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  Text(
+                    // Manual, never formula-driven, pricing (`BR-006`) — the
+                    // rule ID itself must never appear in user-facing copy
+                    // (`DEF-18`).
+                    'أدخل تكلفة اللعب النهائية (USD) — إدخال يدوي.',
+                    style: gcText(size: 12, color: GcColors.muted),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'سيُجمع تلقائياً مع أي مبيعات مرتبطة بهذه الجلسة عند عرض تفاصيلها.',
+                    style: gcText(size: 11, color: GcColors.muted),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _costController,
+                    focusNode: _costFocus,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                    ],
+                    style: gcText(size: 14),
+                    decoration: InputDecoration(
+                      labelText: 'تكلفة اللعب',
+                      labelStyle: gcText(size: 13, color: GcColors.muted),
+                      prefixText: '\$ ',
+                      prefixStyle: gcText(size: 14),
+                      filled: true,
+                      fillColor: GcColors.panel2,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(color: GcColors.line),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  state.isEnding
+                      ? const Center(child: CircularProgressIndicator())
+                      : GcPrimaryButton(
+                          label: '⏹ إنهاء الجلسة وإدخال التكلفة',
+                          onPressed: _end,
+                        ),
+                ] else ...[
+                  const MyEmptyState(
+                    type: MyEmptyType.empty,
+                    title: 'لا توجد جلسة نشطة',
+                    subtitle: 'ابدأ جلسة لعب على هذا الجهاز',
+                    size: MyEmptySize.md,
+                  ),
+                  const SizedBox(height: 24),
+                  state.isStarting
+                      ? const Center(child: CircularProgressIndicator())
+                      : GcPrimaryButton(
+                          label: '▶ بدء الجلسة',
+                          onPressed: _start,
+                        ),
                 ],
-                decoration: const InputDecoration(
-                  labelText: 'تكلفة اللعب',
-                  prefixText: '\$ ',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: state.isEnding ? null : _end,
-                icon: state.isEnding
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.stop_circle_outlined),
-                label: const Text('إنهاء الجلسة'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
-              ),
-            ] else ...[
-              const MyEmptyState(
-                type: MyEmptyType.empty,
-                title: 'لا توجد جلسة نشطة',
-                subtitle: 'ابدأ جلسة لعب على هذا الجهاز',
-                size: MyEmptySize.md,
-              ),
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                onPressed: state.isStarting ? null : _start,
-                icon: state.isStarting
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.play_arrow_rounded),
-                label: const Text('بدء الجلسة'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
-              ),
-            ],
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );

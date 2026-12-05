@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<!-- saved from url=(0160)file:///C:/Users/Osama/Desktop/Gaming%20Center%20_%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D9%85%D8%B1%D9%83%D8%B2%20%D8%A7%D9%84%D8%A3%D9%84%D8%B9%D8%A7%D8%A8.html -->
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#060818"><title>Gaming Center | إدارة مركز الألعاب</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&display=swap');
+:root{
+  --bg:#060818;--bg2:#0a0e24;
+  --panel:#111830;--panel2:#141c3a;--panel-grad:linear-gradient(155deg,#141c3c,#0d1330);
+  --line:#243160;
+  --text:#f5f7ff;--muted:#8d9cc6;
+  --blue:#2fa6ff;--blue2:#5b6bff;--cyan:#1be3f0;--purple:#a25bff;--pink:#ff4fa3;
+  --green:#19e3a1;--green2:#07c98f;--orange:#ffb24a;--red:#ff5177;
+  --grad-brand:linear-gradient(135deg,#19c4ff 0%,#5b6bff 55%,#a25bff 100%);
+  --grad-blue:linear-gradient(135deg,#1ea8ff,#3463ff);
+  --grad-green:linear-gradient(135deg,#17e3a7,#00b386);
+  --grad-orange:linear-gradient(135deg,#ffc266,#ff8a3d);
+  --grad-purple:linear-gradient(135deg,#b06bff,#6c3bff);
+  --grad-pink:linear-gradient(135deg,#ff6fb8,#ff3d7a);
+  --shadow:0 16px 44px #000a;
+  --glow-blue:0 0 26px #2fa6ff55;
+  --glow-green:0 0 26px #19e3a155;
+  --glow-purple:0 0 26px #a25bff55;
+}
+*{box-sizing:border-box}
+body{margin:0;background:
+  radial-gradient(60% 40% at 85% -8%,#3550c655,transparent 60%),
+  radial-gradient(50% 35% at -10% 15%,#8a3bff33,transparent 60%),
+  radial-gradient(60% 50% at 50% 115%,#0ea89733,transparent 60%),
+  var(--bg);
+  color:var(--text);font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;min-height:100vh;letter-spacing:.1px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;color:inherit;-webkit-tap-highlight-color:transparent}
+.app{max-width:480px;margin:auto;min-height:100vh;padding-bottom:100px;position:relative}
+.top{padding:18px 18px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;background:#080b1cf0;backdrop-filter:blur(20px);border-bottom:1px solid #ffffff10}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:44px;height:44px;border-radius:15px;background:var(--grad-brand);display:grid;place-items:center;font-size:22px;box-shadow:0 6px 22px #4f7bff66,inset 0 0 0 1px #ffffff2a}
+.brand b{display:block;font-size:15px;letter-spacing:.2px}
+.brand small{color:var(--muted);font-size:11px}
+.top-actions{display:flex;gap:8px}
+.icon-btn{width:40px;height:40px;border-radius:14px;background:#141b36;border:1px solid #2a376b;font-size:17px;display:grid;place-items:center;color:#cfe0ff}
+.content{padding:18px 16px 20px}
+.page{display:none;animation:fade .25s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:23px;margin:2px 0 4px;font-weight:700}
+h2{font-size:17px;margin:0 0 13px;font-weight:700}
+h3{font-size:14px;margin:0 0 8px;font-weight:600}
+.sub{font-size:12.5px;color:var(--muted);margin:0 0 17px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.section{margin:22px 0 10px}
+.section h2{margin:0}
+.link{background:none;color:#5ec2ff;font-size:12.5px;font-weight:600}
+.period{display:flex;padding:4px;background:#0d1430;border:1px solid var(--line);border-radius:15px;margin:16px 0;gap:4px}
+.period button{flex:1;padding:10px 4px;border-radius:11px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;transition:.15s}
+.period button.selected{background:var(--grad-brand);color:white;box-shadow:0 6px 18px #3b6bff55}
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative;border-radius:26px;padding:22px 20px;overflow:hidden;
+  background:
+    radial-gradient(120% 90% at 100% 0%,#3b5dff44,transparent 55%),
+    radial-gradient(90% 70% at 0% 110%,#17e3a733,transparent 55%),
+    linear-gradient(135deg,#131b3e 0%,#0d132c 60%,#0b1026 100%);
+  border:1px solid #30406e;box-shadow:var(--shadow);
+}
+.hero-grid{position:absolute;inset:0;opacity:.18;background-image:linear-gradient(#5b7cff22 1px,transparent 1px),linear-gradient(90deg,#5b7cff22 1px,transparent 1px);background-size:26px 26px;mask-image:radial-gradient(circle at 70% 20%,#000 0%,transparent 70%)}
+.hero-console{position:absolute;left:-18px;bottom:-26px;width:150px;height:150px;opacity:.9;filter:drop-shadow(0 12px 30px #1a6bff66)}
+.hero-console svg{width:100%;height:100%}
+.hero-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start}
+.eyebrow{display:flex;align-items:center;gap:7px;color:#9fc3ff;font-size:12.5px;font-weight:600}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.hero .amount{position:relative;z-index:1;font-size:38px;font-weight:800;letter-spacing:.3px;margin:8px 0 10px;background:linear-gradient(135deg,#fff,#bcd6ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 0 44px #3d7bff44}
+.trend{position:relative;z-index:1;color:#cfffe9;font-size:11.5px;font-weight:700;background:#0f3d2e;padding:6px 12px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;border:1px solid #1d7a58}
+.trend svg{width:12px;height:12px}
+
+/* ---------- METRICS ---------- */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+.metric{padding:15px;border-radius:19px;background:var(--panel-grad);border:1px solid var(--line);min-height:96px;position:relative;overflow:hidden;transition:.15s}
+.metric:active{transform:scale(.98)}
+.icon-badge{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:17px;box-shadow:inset 0 0 0 1px #ffffff22}
+.icon-badge.blue{background:var(--grad-blue);box-shadow:var(--glow-blue),inset 0 0 0 1px #ffffff30}
+.icon-badge.green{background:var(--grad-green);box-shadow:var(--glow-green),inset 0 0 0 1px #ffffff30}
+.icon-badge.orange{background:var(--grad-orange);box-shadow:0 0 26px #ffb24a55,inset 0 0 0 1px #ffffff30}
+.icon-badge.purple{background:var(--grad-purple);box-shadow:var(--glow-purple),inset 0 0 0 1px #ffffff30}
+.icon-badge.pink{background:var(--grad-pink);box-shadow:0 0 26px #ff4fa355,inset 0 0 0 1px #ffffff30}
+.icon-badge.cyan{background:linear-gradient(135deg,#1be3f0,#1a8fff);box-shadow:0 0 26px #1be3f055,inset 0 0 0 1px #ffffff30}
+.metric label{font-size:11.5px;color:var(--muted);display:block;margin:9px 0 3px;font-weight:500}
+.metric strong{font-size:20px;font-weight:800;letter-spacing:.2px}
+
+/* ---------- STATUS ---------- */
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.status{border-radius:19px;padding:15px;display:flex;justify-content:space-between;align-items:center;border:1px solid;position:relative;overflow:hidden}
+.status.avail{background:linear-gradient(135deg,#0c2b28,#0a1f2a);border-color:#157a6f}
+.status.busy{background:linear-gradient(135deg,#271a40,#1c1536);border-color:#6a46b8}
+.status strong{font-size:28px;display:block;font-weight:800}
+.status small{color:#c7d4ef;font-weight:500}
+.status .icon-badge{width:42px;height:42px;font-size:19px;border-radius:14px}
+.bar{height:8px;background:#121c3e;border-radius:10px;margin:11px 2px 0;overflow:hidden;border:1px solid #223061}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,#17e3a7,#2fa6ff,#a25bff);width:60%;border-radius:10px;box-shadow:0 0 12px #2fa6ff88}
+
+/* ---------- ACTIVITY / SESSIONS ---------- */
+.activity{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.activity .metric{min-height:80px}
+.active-session,.list-card,.panel{background:var(--panel-grad);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.active-session{display:flex;align-items:center;justify-content:space-between;position:relative}
+.active-session::before{content:'';position:absolute;inset:0;border-radius:18px;padding:1px;background:linear-gradient(135deg,#2fa6ff55,transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.session-line{display:flex;align-items:center;gap:12px;width:100%}
+.device-emoji{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#1b2a57,#131c3c);display:grid;place-items:center;font-size:21px;border:1px solid #2c3c74;flex-shrink:0}
+.session-line .info{flex:1;min-width:0}
+.session-line b{font-size:13.5px;font-weight:700}
+.session-line small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.timer{font-variant-numeric:tabular-nums;color:var(--green);font-weight:800;direction:ltr;font-size:14px;text-shadow:0 0 14px #19e3a155}
+
+/* ---------- NAV ---------- */
+.nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(452px,94%);display:grid;grid-template-columns:repeat(5,1fr);padding:9px 8px;background:#0c1130ee;border:1px solid #2a3868;border-radius:24px;backdrop-filter:blur(20px);z-index:10;box-shadow:0 18px 40px #000a}
+.nav button{background:transparent;color:#7a89b8;font-size:10px;padding:7px 0;display:flex;flex-direction:column;align-items:center;gap:5px;border-radius:16px;font-weight:600;transition:.18s}
+.nav button span{font-size:19px;width:34px;height:34px;display:grid;place-items:center;border-radius:12px;transition:.18s}
+.nav button.active{color:#cfe8ff}
+.nav button.active span{background:var(--grad-brand);box-shadow:0 6px 18px #3b6bff66;transform:translateY(-2px)}
+
+/* ---------- GENERIC ---------- */
+.btn{padding:13px 16px;border-radius:15px;background:var(--grad-brand);box-shadow:0 10px 26px #3b6bff4a;font-weight:700;font-size:12.5px;letter-spacing:.1px}
+.btn.secondary{background:#131c3c;border:1px solid #30406e;box-shadow:none;color:#d7e3ff}
+.btn.success{background:var(--grad-green);box-shadow:0 10px 24px #17e3a74a}
+.btn.danger{background:linear-gradient(135deg,#ff5177,#c2366b);box-shadow:0 10px 24px #ff51774a}
+.btn.full{width:100%;margin-top:12px}
+.filters{display:flex;gap:8px;margin:13px 0;overflow:auto;padding-bottom:3px}
+.chip{white-space:nowrap;padding:9px 14px;border-radius:20px;background:#121a38;border:1px solid #2a3868;color:#a7b6dc;font-size:11.5px;font-weight:600}
+.chip.active{background:linear-gradient(135deg,#1c3f72,#1a2b5e);border-color:#3f8dff;color:white;box-shadow:0 0 16px #2fa6ff33}
+.search{width:100%;background:#0e1530;border:1px solid #2a3868;border-radius:15px;padding:13px 14px;color:white;outline:none;margin:10px 0;font-size:13px}
+.search:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#2fa6ff;box-shadow:0 0 0 3px #2fa6ff22}
+.device-card{display:flex;align-items:center;gap:12px}
+.device-card .device-emoji{width:50px;height:50px}
+.device-card .info{flex:1}
+.device-card b{font-size:14px;font-weight:700}
+.device-card small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.tag{font-size:10.5px;padding:6px 11px;border-radius:20px;background:#0c3330;color:#2de8bb;border:1px solid #157a6f;font-weight:700}
+.tag.busy{background:#231947;color:#c79cff;border-color:#6a46b8}
+.tag.maintenance{background:#3f2a14;color:#ffbf6e;border-color:#93652c}
+.tag.disabled{background:#3f1a2a;color:#ff91a7;border-color:#8c3d58}
+.price{color:#9fc3ff;font-size:12px;margin-top:6px;font-weight:600}
+.divider{height:1px;background:#223061;margin:12px 0}
+.field{margin:12px 0}
+.field label{font-size:12px;color:#aebde3;display:block;margin-bottom:6px;font-weight:500}
+.field input,.field select,.field textarea{width:100%;padding:13px;border-radius:13px;border:1px solid #2a3868;background:#0a0f26;color:#f4f7ff;outline:none}
+.field textarea{min-height:75px;resize:vertical}
+.field select option{background:#101832}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.amount-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;color:#aebde3;font-size:12.5px}
+.amount-row strong{color:white;font-size:18px}
+.total-box{padding:16px;border:1px solid #2866b3;border-radius:17px;background:linear-gradient(135deg,#132a52,#0e1d3e);margin-top:12px;box-shadow:inset 0 0 0 1px #ffffff10}
+.total-box strong{font-size:25px;font-weight:800}
+.table-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #1f2c56;font-size:12.5px;gap:8px}
+.table-row:last-child{border:0}
+.table-row small{display:block;color:var(--muted);font-size:10.5px;margin-top:3px}
+.empty{text-align:center;padding:35px 15px;color:var(--muted)}
+.empty div{font-size:40px;margin-bottom:10px}
+.report-bars{display:flex;align-items:end;gap:9px;height:120px;padding:12px 6px 0}
+.report-bars i{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#2fa6ff,#a25bff);min-height:8px;position:relative;box-shadow:0 0 14px #2fa6ff44}
+.report-bars i:after{content:attr(data-day);position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-style:normal;font-size:9px;color:#8d9cc6}
+.overlay{display:none;position:fixed;inset:0;background:#03050fd6;z-index:30;align-items:end;justify-content:center;padding:12px;backdrop-filter:blur(3px)}
+.overlay.show{display:flex}
+.modal{width:min(480px,100%);max-height:88vh;overflow:auto;background:#0e1430;border:1px solid #30406e;border-radius:24px 24px 16px 16px;padding:20px;box-shadow:0 24px 70px #000d}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.close{background:#1a2448;border-radius:11px;width:34px;height:34px;color:#cfe0ff}
+.toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-90px);background:linear-gradient(135deg,#0e3d36,#0b2e2a);border:1px solid #19c49a;color:#dffff5;padding:12px 20px;border-radius:14px;z-index:60;transition:.3s;font-size:12.5px;white-space:nowrap;box-shadow:0 10px 30px #000a;font-weight:600}
+.toast.show{transform:translate(-50%,0)}
+.reference{width:100%;border-radius:16px;border:1px solid #455b9a;display:block}
+.ref-caption{color:var(--muted);font-size:11px;text-align:center;margin-top:8px}
+.auth{min-height:calc(100vh - 100px);display:flex;flex-direction:column;justify-content:center}
+.auth-logo{width:82px;height:82px;border-radius:26px;margin:0 auto 18px;display:grid;place-items:center;font-size:40px;background:var(--grad-brand);box-shadow:0 0 54px #4f7bff77,inset 0 0 0 1px #ffffff30}
+.auth h1{text-align:center}
+.auth .sub{text-align:center}
+.muted{color:var(--muted)}
+.small{font-size:11px}
+.detail-hero{text-align:center;padding:22px 10px}
+.detail-hero .device-emoji{margin:auto;width:76px;height:76px;font-size:36px;border-radius:24px}
+.detail-hero h1{margin-top:12px}
+.clock{font-size:37px;font-weight:800;direction:ltr;color:var(--green);margin:12px 0;font-variant-numeric:tabular-nums;text-shadow:0 0 30px #19e3a155}
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.quick-actions button{padding:13px;border-radius:14px;background:#131c3c;border:1px solid #30406e;font-size:12.5px;font-weight:600;color:#dce6ff}
+.quick-actions button:first-child{background:var(--grad-green);border:0;box-shadow:0 8px 20px #17e3a74a;color:#04281f}
+@media(min-width:600px){body{padding:24px 0}.app{border:1px solid #22305c;border-radius:30px;overflow:hidden;box-shadow:0 34px 100px #000c;min-height:850px}.top{position:relative}.nav{position:absolute;bottom:12px}.overlay{align-items:center}.modal{border-radius:22px}}
+</style></head><body><div class="app">
+<header class="top"><div class="brand"><div class="logo">🎮</div><div><b>Gaming Center</b><small>نظام إدارة مركز الألعاب</small></div></div>
+<div class="top-actions"><button class="icon-btn">🔔</button></div>
+</header>
+<main class="content">
+<section class="page" id="login"><div class="auth"><div class="auth-logo">🎮</div><h1>مرحباً بعودتك</h1><p class="sub">سجّل الدخول لإدارة مركز الألعاب الخاص بك</p><div class="field"><label>اسم المستخدم</label><input id="username" placeholder="أدخل اسم المستخدم" value="owner"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" placeholder="••••••••" value="123456"></div><button class="btn full" onclick="loginNow()">تسجيل الدخول ←</button><p class="muted small" style="text-align:center;margin-top:18px">يتم إنشاء الحساب وتفعيله من مزود الخدمة</p></div></section>
+
+<section class="page active" id="dashboard"><div class="row"><div><h1>مرحباً، صاحب المركز 👋</h1><p class="sub">إليك ملخص أداء مركزك</p></div></div>
+<div class="period"><button class="selected" onclick="period(this)">اليوم</button><button onclick="period(this)">الأسبوع</button><button onclick="period(this)">الشهر</button><button onclick="period(this)">مخصص</button></div>
+
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-console">
+    <svg viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="70" y="10" width="46" height="200" rx="23" fill="url(#g1)"/>
+      <rect x="60" y="30" width="20" height="160" rx="10" fill="#0b1230" opacity=".5"/>
+      <circle cx="93" cy="70" r="7" fill="#19c4ff"/>
+      <defs><linearGradient id="g1" x1="70" y1="10" x2="116" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#e7edff"/><stop offset="1" stop-color="#9fb3e6"/></linearGradient></defs>
+    </svg>
+  </div>
+  <div class="hero-top"><div class="eyebrow"><span class="dot"></span>صافي الربح · USD</div></div>
+  <div class="amount">$ 248.50</div>
+  <div class="trend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 16l6-6 4 4 6-8"/></svg> +18.5% عن الفترة السابقة</div>
+</div>
+
+<div class="metrics">
+  <div class="metric blue"><span class="icon-badge blue">💰</span><label>إجمالي الإيرادات</label><strong>$420.00</strong></div>
+  <div class="metric green"><span class="icon-badge green">🎮</span><label>إيراد اللعب</label><strong>$310.00</strong></div>
+  <div class="metric orange"><span class="icon-badge orange">🥤</span><label>إيراد المبيعات</label><strong>$110.00</strong></div>
+  <div class="metric purple"><span class="icon-badge purple">💸</span><label>إجمالي المصروفات</label><strong>$171.50</strong></div>
+</div>
+
+<div class="section row"><h2>حالة الأجهزة الآن</h2><button class="link" onclick="go('devices')">عرض الكل ←</button></div>
+<div class="status-grid">
+  <div class="status avail"><div><small>متاحة</small><strong>04</strong></div><span class="icon-badge green">✓</span></div>
+  <div class="status busy"><div><small>مشغولة</small><strong>06</strong></div><span class="icon-badge purple">🎧</span></div>
+</div>
+<div class="bar"><span></span></div>
+
+<div class="section"><h2>نشاط اليوم</h2></div>
+<div class="activity">
+  <div class="metric"><span class="icon-badge cyan">🎮</span><label>جلسات اللعب</label><strong>18</strong></div>
+  <div class="metric"><span class="icon-badge pink">🛒</span><label>عمليات البيع</label><strong>12</strong></div>
+</div>
+
+<div class="section row"><h2>الجلسات النشطة</h2><button class="link" onclick="go('devices')">إدارة الجلسات ←</button></div>
+<div class="active-session"><div class="session-line"><div class="device-emoji">🎮</div><div class="info"><b>PS5 - 01</b><small>بدأت 01:24 م · جلسة نشطة</small></div><span class="timer" data-seconds="5329">01:28:49</span></div></div>
+<div class="active-session"><div class="session-line"><div class="device-emoji">🖥️</div><div class="info"><b>PC - 03</b><small>بدأت 02:07 م · جلسة نشطة</small></div><span class="timer" data-seconds="2791">00:46:31</span></div></div>
+</section>
+
+<section class="page" id="devices"><div class="row"><div><h1>الأجهزة</h1><p class="sub">إدارة أجهزة PlayStation و PC</p></div><button class="btn" onclick="openDeviceForm()">＋ إضافة جهاز</button></div><input class="search" placeholder="⌕ ابحث باسم الجهاز..." oninput="filterCards(this,'device-list')"><div class="filters"><button class="chip active" onclick="filterChip(this,'device-list','all')">الكل · 10</button><button class="chip" onclick="filterChip(this,'device-list','Available')">متاحة</button><button class="chip" onclick="filterChip(this,'device-list','Busy')">مشغولة</button><button class="chip" onclick="filterChip(this,'device-list','Maintenance')">صيانة</button><button class="chip" onclick="filterChip(this,'device-list','Disabled')">معطلة</button></div><div id="device-list">
+<div class="list-card device-card" data-status="Busy"><div class="device-emoji">🎮</div><div class="info"><b>PS5 - 01</b><small>PlayStation · سعر الساعة الاسترشادي</small><div class="price">$ 5.00 / ساعة</div></div><span class="tag busy">مشغول</span><button class="link" onclick="deviceDetail('PS5 - 01','PlayStation','Busy')">›</button></div>
+<div class="list-card device-card" data-status="Available"><div class="device-emoji">🎮</div><div class="info"><b>PS5 - 02</b><small>PlayStation · سعر الساعة الاسترشادي</small><div class="price">$ 5.00 / ساعة</div></div><span class="tag">متاح</span><button class="link" onclick="deviceDetail('PS5 - 02','PlayStation','Available')">›</button></div>
+<div class="list-card device-card" data-status="Busy"><div class="device-emoji">🖥️</div><div class="info"><b>PC - 03</b><small>PC · سعر الساعة الاسترشادي</small><div class="price">$ 3.50 / ساعة</div></div><span class="tag busy">مشغول</span><button class="link" onclick="deviceDetail('PC - 03','PC','Busy')">›</button></div>
+<div class="list-card device-card" data-status="Available"><div class="device-emoji">🖥️</div><div class="info"><b>PC - 04</b><small>PC · سعر الساعة الاسترشادي</small><div class="price">$ 3.50 / ساعة</div></div><span class="tag">متاح</span><button class="link" onclick="deviceDetail('PC - 04','PC','Available')">›</button></div>
+<div class="list-card device-card" data-status="Maintenance"><div class="device-emoji">🎮</div><div class="info"><b>PS4 - 05</b><small>PlayStation · سعر الساعة الاسترشادي</small><div class="price">$ 4.00 / ساعة</div></div><span class="tag maintenance">صيانة</span><button class="link" onclick="deviceDetail('PS4 - 05','PlayStation','Maintenance')">›</button></div></div></section>
+
+<section class="page" id="device-detail"><div class="row"><button class="link" onclick="go('devices')">→ رجوع للأجهزة</button><button class="link" onclick="openDeviceForm('edit')">✎ تعديل</button></div><div class="panel detail-hero"><div class="device-emoji" id="detail-icon">🎮</div><h1 id="detail-name">PS5 - 01</h1><p class="sub" id="detail-type">PlayStation</p><span class="tag busy" id="detail-status">مشغول</span><div class="clock" id="device-clock">01:24:36</div><small class="muted">الوقت المنقضي في الجلسة الحالية</small></div><div class="metrics"><div class="metric"><label>سعر الساعة الاسترشادي</label><strong id="detail-rate">$5.00</strong></div><div class="metric"><label>إجمالي إيرادات الجهاز</label><strong>$ 685.00</strong></div></div><div class="section"><h2>الإجراءات</h2></div><div class="quick-actions"><button onclick="startSession()">▶ بدء جلسة</button><button onclick="endSession()">■ إنهاء الجلسة</button><button onclick="toast('تم فتح سجل الجلسات')">◷ سجل الجلسات</button><button onclick="openDeviceForm('edit')">✎ تعديل الجهاز</button></div><div class="section"><h2>آخر الجلسات</h2></div><div class="list-card"><div class="table-row"><span>أمس · 06:20 م</span><b>$ 12.00</b></div><div class="table-row"><span>أمس · 03:10 م</span><b>$ 8.50</b></div><div class="table-row"><span>22 أكتوبر · 08:00 م</span><b>$ 15.00</b></div></div></section>
+
+<section class="page" id="session-detail"><div class="row"><button class="link" onclick="go('devices')">→ رجوع</button><span class="tag busy">جلسة نشطة</span></div><div class="panel detail-hero"><div class="device-emoji">🎮</div><h1>جلسة PS5 - 01</h1><p class="sub">بدأت اليوم · 01:24 م</p><div class="clock timer" data-seconds="5329">01:28:49</div><small class="muted">المدة تُحسب من وقت الخادم وتستمر بعد إغلاق التطبيق</small></div><div class="panel"><div class="amount-row"><span>سعر الساعة الاسترشادي</span><b>$ 5.00</b></div><div class="amount-row"><span>المبيعات المرتبطة</span><b>$ 18.00</b></div><div class="divider"></div><div class="amount-row"><span>تكلفة اللعب</span><b>تحدد عند الإنهاء</b></div></div><button class="btn secondary full" onclick="go('sales-add')">＋ إضافة بيع لهذه الجلسة</button><button class="btn danger full" onclick="endSession()">إنهاء الجلسة وإدخال التكلفة</button></section>
+
+<section class="page" id="sales"><div class="row"><div><h1>المبيعات</h1><p class="sub">مبيعات المشروبات والأطعمة</p></div><button class="btn" onclick="go('sales-add')">＋ بيع جديد</button></div><div class="metrics"><div class="metric"><label>إجمالي المبيعات اليوم</label><strong>$110.00</strong></div><div class="metric"><label>عدد العمليات</label><strong>12</strong></div></div><input class="search" placeholder="⌕ ابحث برقم العملية أو المادة..."><div class="filters"><button class="chip active" onclick="period(this)">الكل</button><button class="chip" onclick="period(this)">مرتبطة بجلسة</button><button class="chip" onclick="period(this)">مستقلة</button></div><div class="list-card"><div class="table-row"><div><b>#S-0128</b><small>اليوم · 03:42 م · مرتبطة بـ PS5-01</small></div><b>$ 18.00</b></div><div class="table-row"><div><b>#S-0127</b><small>اليوم · 03:10 م · بيع مستقل</small></div><b>$ 12.50</b></div><div class="table-row"><div><b>#S-0126</b><small>اليوم · 02:55 م · مرتبطة بـ PC-03</small></div><b>$ 9.00</b></div><div class="table-row"><div><b>#S-0125</b><small>اليوم · 02:20 م · بيع مستقل</small></div><b>$ 7.50</b></div></div></section>
+
+<section class="page" id="sales-add"><div class="row"><div><h1>تسجيل عملية بيع</h1><p class="sub">أضف مادة أو أكثر إلى العملية</p></div><button class="link" onclick="go('sales')">إلغاء</button></div><div class="panel"><div class="field"><label>نوع البيع</label><select id="sale-kind" onchange="toggleSessionSelect()"><option value="independent">بيع مستقل</option><option value="linked">مرتبط بجلسة نشطة</option></select></div><div class="field" id="session-select" style="display:none"><label>الجلسة النشطة</label><select><option>PS5 - 01 · 01:24:36</option><option>PC - 03 · 00:42:18</option></select></div></div><div id="sale-items"><div class="panel sale-item"><div class="row"><h3>المادة 1</h3><button class="link" onclick="this.closest('.sale-item').remove();calcSale()">حذف</button></div><div class="field"><label>اسم المادة (اقتراح تلقائي)</label><input class="item-name" list="suggestions" placeholder="مثال: Pepsi" value="Pepsi" oninput="calcSale()"><datalist id="suggestions"><option>Pepsi</option><option>مياه معدنية</option><option>قهوة</option><option>شاي</option><option>شيبس</option><option>برغر</option></datalist></div><div class="field"><label>التصنيف</label><select><option>مشروبات باردة</option><option>مشروبات ساخنة</option><option>أطعمة</option><option>وجبات خفيفة</option><option>أخرى</option></select></div><div class="form-grid"><div class="field"><label>الكمية</label><input class="item-qty" type="number" min="1" value="2" oninput="calcSale()"></div><div class="field"><label>سعر الوحدة ($)</label><input class="item-price" type="number" min="0" step=".25" value="1.5" oninput="calcSale()"></div></div><div class="row small muted"><span>إجمالي المادة</span><b class="line-total">$ 3.00</b></div></div></div><button class="btn secondary full" onclick="addSaleItem()">＋ إضافة مادة أخرى</button><div class="total-box"><div class="amount-row"><span>الإجمالي الكلي</span><strong id="sale-total">$ 3.00</strong></div></div><button class="btn success full" onclick="saveSale()">حفظ عملية البيع · نقداً</button></section>
+
+<section class="page" id="purchases-expenses">
+<div class="row"><div><h1>المشتريات والمصاريف</h1><p class="sub">مشتريات البضائع والمصاريف التشغيلية للمركز</p></div><button class="btn" onclick="openPEForm()">＋ إضافة فاتورة</button></div>
+<div class="metrics">
+<div class="metric orange"><span class="icon-badge orange">📦</span><label>إجمالي المشتريات هذا الشهر</label><strong>$ 680.00</strong></div>
+<div class="metric purple"><span class="icon-badge purple">⚡</span><label>إجمالي المصاريف هذا الشهر</label><strong>$ 171.50</strong></div>
+</div>
+<input class="search" id="pe-search" placeholder="⌕ ابحث بالوصف أو التصنيف..." oninput="filterPESearch(this)">
+<div class="filters">
+<button class="chip active" onclick="filterPE(this,'all')">الكل · 06</button>
+<button class="chip" onclick="filterPE(this,'purchase')">مشتريات</button>
+<button class="chip" onclick="filterPE(this,'expense')">مصاريف تشغيلية</button>
+</div>
+<div id="pe-list">
+<div class="list-card" data-type="purchase"><div class="table-row"><div class="row" style="gap:10px"><span class="icon-badge orange" style="width:32px;height:32px;font-size:14px;flex-shrink:0">📦</span><div><b>شراء مشروبات متنوعة</b><small>مشروبات · 04 ديسمبر 2026</small></div></div><div style="text-align:left"><b style="color:var(--orange)">-$ 240.00</b><small class="muted" style="display:block">📎 فاتورة مرفقة</small></div></div></div>
+<div class="list-card" data-type="expense"><div class="table-row"><div class="row" style="gap:10px"><span class="icon-badge purple" style="width:32px;height:32px;font-size:14px;flex-shrink:0">⚡</span><div><b>فاتورة الكهرباء</b><small>الكهرباء · 03 ديسمبر 2026</small></div></div><div style="text-align:left"><b style="color:var(--purple)">-$ 85.00</b><small class="muted" style="display:block">📎 فاتورة مرفقة</small></div></div></div>
+<div class="list-card" data-type="expense"><div class="table-row"><div class="row" style="gap:10px"><span class="icon-badge purple" style="width:32px;height:32px;font-size:14px;flex-shrink:0">⚡</span><div><b>اشتراك الإنترنت</b><small>الإنترنت · 01 ديسمبر 2026</small></div></div><div style="text-align:left"><b style="color:var(--purple)">-$ 35.00</b></div></div></div>
+<div class="list-card" data-type="purchase"><div class="table-row"><div class="row" style="gap:10px"><span class="icon-badge orange" style="width:32px;height:32px;font-size:14px;flex-shrink:0">📦</span><div><b>وجبات خفيفة</b><small>وجبات خفيفة · 02 ديسمبر 2026</small></div></div><div style="text-align:left"><b style="color:var(--orange)">-$ 125.00</b></div></div></div>
+<div class="list-card" data-type="expense"><div class="table-row"><div class="row" style="gap:10px"><span class="icon-badge purple" style="width:32px;height:32px;font-size:14px;flex-shrink:0">⚡</span><div><b>صيانة يد تحكم</b><small>الصيانة · 28 نوفمبر 2026</small></div></div><div style="text-align:left"><b style="color:var(--purple)">-$ 51.50</b></div></div></div>
+<div class="list-card" data-type="purchase"><div class="table-row"><div class="row" style="gap:10px"><span class="icon-badge orange" style="width:32px;height:32px;font-size:14px;flex-shrink:0">📦</span><div><b>مواد غذائية</b><small>أطعمة · 29 نوفمبر 2026</small></div></div><div style="text-align:left"><b style="color:var(--orange)">-$ 315.00</b></div></div></div>
+</div>
+</section>
+
+<section class="page" id="reports"><div><h1>التقارير</h1><p class="sub">تقارير رقمية دقيقة حسب الفترة</p></div><div class="field"><label>نوع التقرير</label><select id="report-type" onchange="toast('تم تحديث نوع التقرير')"><option>صافي الربح</option><option>جلسات اللعب</option><option>المبيعات</option><option>المشتريات والمصاريف</option></select></div><div class="period"><button class="selected" onclick="period(this)">اليوم</button><button onclick="period(this)">الأسبوع</button><button onclick="period(this)">الشهر</button><button onclick="period(this)">مخصص</button></div><div class="panel"><div class="row"><h3>ملخص الأداء</h3><span class="tag">USD</span></div><div class="amount-row"><span>الإيرادات</span><b>$ 420.00</b></div><div class="amount-row"><span>المصروفات</span><b>$ 171.50</b></div><div class="amount-row"><span>صافي الربح</span><b style="color:var(--green)">$ 248.50</b></div></div><div class="section"><h2>تفاصيل التقرير</h2></div><div class="list-card"><div class="table-row"><span>جلسات اللعب المنفذة</span><b>18 جلسة</b></div><div class="table-row"><span>عمليات البيع</span><b>12 عملية</b></div><div class="table-row"><span>إيرادات اللعب</span><b>$ 310.00</b></div><div class="table-row"><span>إيرادات المبيعات</span><b>$ 110.00</b></div></div></section>
+
+<section class="page" id="account"><div><h1>الحساب والإعدادات</h1><p class="sub">إدارة حساب صاحب المركز</p></div><div class="panel"><div class="session-line"><div class="logo">👤</div><div class="info"><b>صاحب المركز</b><small>owner@gamingcenter.app</small></div><span class="tag">نشط</span></div></div><div class="panel"><div class="table-row"><span>اسم المركز</span><b>Gaming Center</b></div><div class="table-row"><span>العملة</span><b>USD · الدولار الأمريكي</b></div><div class="table-row"><span>المنطقة الزمنية</span><b>توقيت الجهاز</b></div><div class="table-row"><span>إصدار التطبيق</span><b>1.0.0</b></div></div><button class="btn danger full" onclick="go('login');document.querySelector('.nav').style.display='none';toast('تم تسجيل الخروج من النموذج')">تسجيل الخروج</button></section>
+</main>
+<nav class="nav" style="display: grid;"><button class="active" data-go="dashboard" onclick="go('dashboard')"><span>⌂</span>الرئيسية</button><button data-go="devices" onclick="go('devices')"><span>🎮</span>الأجهزة</button><button data-go="sales" onclick="go('sales')"><span>🛒</span>المبيعات</button><button data-go="purchases-expenses" onclick="go('purchases-expenses')"><span>🧾</span>المشتريات</button><button data-go="reports" onclick="go('reports')"><span>▥</span>التقارير</button></nav>
+</div>
+<div class="overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h2 id="modal-title">إضافة جهاز جديد</h2><button class="close" onclick="closeModal()">×</button></div><div id="modal-body"><div class="field"><label>اسم الجهاز / الرقم</label><input id="new-device-name" placeholder="مثال: PS5 - 06" value=""></div><div class="field"><label>نوع الجهاز</label><select id="new-device-type"><option>PlayStation</option><option>PC</option></select></div><div class="field"><label>سعر الساعة الاسترشادي ($)</label><input id="new-device-rate" type="number" step=".25" placeholder="5.00" value="5"></div><button class="btn full" onclick="saveDevice('undefined')">حفظ البيانات</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+let currentDevice={name:'PS5 - 01',type:'PlayStation',status:'Busy'};let customDevices=[];
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));let page=document.getElementById(id);if(page)page.classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));document.querySelector('.nav').style.display=id==='login'?'none':'grid';window.scrollTo({top:0,behavior:'smooth'});}
+function loginNow(){go('dashboard');toast('تم تسجيل الدخول بنجاح · نموذج تجريبي')}
+function period(btn){let group=btn.parentElement;group.querySelectorAll('button').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');if(btn.textContent==='مخصص')toast('يمكن ربط محدد التاريخ بواجهة التقويم')}
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
+
+function openModal(title,body){document.getElementById('modal-title').textContent=title;document.getElementById('modal-body').innerHTML=body;document.getElementById('modal-overlay').classList.add('show')}function closeModal(){document.getElementById('modal-overlay').classList.remove('show')}
+function openDeviceForm(mode){openModal(mode==='edit'?'تعديل بيانات الجهاز':'إضافة جهاز جديد',`<div class="field"><label>اسم الجهاز / الرقم</label><input id="new-device-name" placeholder="مثال: PS5 - 06" value="${mode==='edit'?currentDevice.name:''}"></div><div class="field"><label>نوع الجهاز</label><select id="new-device-type"><option>PlayStation</option><option>PC</option></select></div><div class="field"><label>سعر الساعة الاسترشادي ($)</label><input id="new-device-rate" type="number" step=".25" placeholder="5.00" value="5"></div><button class="btn full" onclick="saveDevice('${mode}')">حفظ البيانات</button>`)}
+function saveDevice(mode){let n=document.getElementById('new-device-name').value.trim();if(!n){toast('يرجى إدخال اسم الجهاز');return}customDevices.push(n);let list=document.getElementById('device-list');list.insertAdjacentHTML('afterbegin',`<div class="list-card device-card" data-status="Available"><div class="device-emoji">🎮</div><div class="info"><b>${n}</b><small>${document.getElementById('new-device-type').value}</small><div class="price">$ ${document.getElementById('new-device-rate').value} / ساعة</div></div><span class="tag">متاح</span></div>`);closeModal();go('devices');toast('تم حفظ الجهاز في النموذج')}
+function deviceDetail(name,type,status){currentDevice={name,type,status};document.getElementById('detail-name').textContent=name;document.getElementById('detail-type').textContent=type;document.getElementById('detail-icon').textContent=type==='PC'?'🖥️':'🎮';let s=document.getElementById('detail-status');s.textContent=status==='Busy'?'مشغول':status==='Available'?'متاح':status==='Maintenance'?'صيانة':'معطل';s.className='tag '+(status==='Busy'?'busy':status==='Maintenance'?'maintenance':'');document.getElementById('detail-rate').textContent=type==='PC'?'$3.50':'$5.00';document.getElementById('device-clock').style.display=status==='Busy'?'block':'none';go('device-detail')}
+function startSession(){if(currentDevice.status!=='Available'){toast('لا يمكن بدء جلسة: الجهاز ليس متاحاً');return}currentDevice.status='Busy';toast('بدأت الجلسة · تم تسجيل الوقت على الخادم (محاكاة)');deviceDetail(currentDevice.name,currentDevice.type,'Busy')}
+function endSession(){openModal('إنهاء جلسة اللعب',`<p class="sub">أدخل تكلفة اللعب يدوياً. لا يتم فرض سعر تلقائي حسب مدة الجلسة.</p><div class="field"><label>تكلفة اللعب ($)</label><input id="manual-cost" type="number" min="0" step=".25" placeholder="مثال: 7.50"></div><button class="btn success full" onclick="confirmEnd()">تأكيد الإنهاء وحفظ التكلفة</button>`)}
+function confirmEnd(){let v=document.getElementById('manual-cost').value;if(v===''||Number(v)<0){toast('أدخل تكلفة صحيحة');return}closeModal();currentDevice.status='Available';toast('تم إنهاء الجلسة وحفظ التكلفة النقدية');deviceDetail(currentDevice.name,currentDevice.type,'Available')}
+function filterCards(input,id){let q=input.value.toLowerCase();document.querySelectorAll('#'+id+' .device-card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q)?'flex':'none')}
+function filterChip(btn,id,status){btn.parentElement.querySelectorAll('.chip').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('#'+id+' .device-card').forEach(c=>c.style.display=status==='all'||c.dataset.status===status?'flex':'none')}
+function toggleSessionSelect(){document.getElementById('session-select').style.display=document.getElementById('sale-kind').value==='linked'?'block':'none'}
+function addSaleItem(){let n=document.querySelectorAll('.sale-item').length+1;document.getElementById('sale-items').insertAdjacentHTML('beforeend',`<div class="panel sale-item"><div class="row"><h3>المادة ${n}</h3><button class="link" onclick="this.closest('.sale-item').remove();calcSale()">حذف</button></div><div class="field"><label>اسم المادة</label><input class="item-name" list="suggestions" placeholder="اسم المادة"></div><div class="field"><label>التصنيف</label><select><option>مشروبات باردة</option><option>مشروبات ساخنة</option><option>أطعمة</option><option>وجبات خفيفة</option><option>أخرى</option></select></div><div class="form-grid"><div class="field"><label>الكمية</label><input class="item-qty" type="number" min="1" value="1" oninput="calcSale()"></div><div class="field"><label>سعر الوحدة ($)</label><input class="item-price" type="number" min="0" step=".25" value="0" oninput="calcSale()"></div></div><div class="row small muted"><span>إجمالي المادة</span><b class="line-total">$ 0.00</b></div></div>`)}
+function calcSale(){let total=0;document.querySelectorAll('.sale-item').forEach(item=>{let q=Number(item.querySelector('.item-qty')?.value||0),p=Number(item.querySelector('.item-price')?.value||0),v=q*p;total+=v;item.querySelector('.line-total').textContent='$ '+v.toFixed(2)});document.getElementById('sale-total').textContent='$ '+total.toFixed(2)}
+function saveSale(){let items=[...document.querySelectorAll('.sale-item')];if(!items.length||items.some(i=>!i.querySelector('.item-name').value.trim())){toast('أدخل اسم مادة واحدة على الأقل');return}toast('تم حفظ عملية البيع نقداً · '+document.getElementById('sale-total').textContent);go('sales')}
+function openPEForm(){openModal('إضافة فاتورة شراء أو مصروف',`<div class="field"><label>نوع العملية</label><select id="pe-kind" onchange="peKindChanged()"><option value="purchase">شراء بضاعة (مشتريات)</option><option value="expense">مصروف تشغيلي</option></select></div><div class="field"><label>التصنيف</label><select id="pe-category-purchase"><option>مشروبات</option><option>أطعمة</option><option>وجبات خفيفة</option><option>أخرى</option></select><select id="pe-category-expense" style="display:none"><option>الكهرباء</option><option>الإنترنت</option><option>الإيجار</option><option>الصيانة</option><option>مصاريف أخرى</option></select></div><div class="field"><label>المبلغ الإجمالي ($)</label><input id="pe-amount" type="number" min="0" step=".25" placeholder="0.00"></div><div class="field"><label>تاريخ ووقت العملية</label><input id="pe-date" type="datetime-local"></div><div class="field"><label>الوصف (اختياري)</label><textarea id="pe-desc" placeholder="مثال: كراتين مياه، فاتورة كهرباء..."></textarea></div><div class="field"><label>إرفاق فاتورة (صورة أو PDF)</label><input id="pe-invoice" type="file" accept="image/*,.pdf" onchange="peInvoiceChanged(this)"><small class="muted" id="pe-invoice-name" style="display:block;margin-top:6px"></small></div><button class="btn full" onclick="savePE()">حفظ العملية · نقداً</button>`)}
+function peKindChanged(){let k=document.getElementById('pe-kind').value;document.getElementById('pe-category-purchase').style.display=k==='purchase'?'block':'none';document.getElementById('pe-category-expense').style.display=k==='expense'?'block':'none'}
+function peInvoiceChanged(input){document.getElementById('pe-invoice-name').textContent=input.files&&input.files[0]?('📎 '+input.files[0].name):''}
+function savePE(){let kind=document.getElementById('pe-kind').value;let amount=Number(document.getElementById('pe-amount').value||0);if(!amount||amount<=0){toast('أدخل مبلغاً صحيحاً');return}let cat=kind==='purchase'?document.getElementById('pe-category-purchase').value:document.getElementById('pe-category-expense').value;let hasInvoice=document.getElementById('pe-invoice').files.length>0;let icon=kind==='purchase'?'📦':'⚡';let badge=kind==='purchase'?'orange':'purple';let color=kind==='purchase'?'var(--orange)':'var(--purple)';let title=document.getElementById('pe-desc').value.trim()||cat;document.getElementById('pe-list').insertAdjacentHTML('afterbegin',`<div class="list-card" data-type="${kind}"><div class="table-row"><div class="row" style="gap:10px"><span class="icon-badge ${badge}" style="width:32px;height:32px;font-size:14px;flex-shrink:0">${icon}</span><div><b>${title}</b><small>${cat} · الآن</small></div></div><div style="text-align:left"><b style="color:${color}">-$ ${amount.toFixed(2)}</b>${hasInvoice?'<small class="muted" style="display:block">📎 فاتورة مرفقة</small>':''}</div></div></div>`);closeModal();document.querySelectorAll('#purchases-expenses .filters .chip').forEach(b=>b.classList.remove('active'));document.querySelector('#purchases-expenses .filters .chip').classList.add('active');document.querySelectorAll('#pe-list .list-card').forEach(c=>c.style.display='block');toast(kind==='purchase'?'تم حفظ عملية الشراء نقداً':'تم حفظ المصروف التشغيلي نقداً')}
+function filterPE(btn,type){btn.parentElement.querySelectorAll('.chip').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('#pe-list .list-card').forEach(c=>c.style.display=type==='all'||c.dataset.type===type?'block':'none')}
+function filterPESearch(input){let q=input.value.toLowerCase();document.querySelectorAll('#pe-list .list-card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q)?'block':'none')}
+setInterval(()=>{document.querySelectorAll('.timer').forEach(el=>{let n=Number(el.dataset.seconds||0)+1;el.dataset.seconds=n;let h=String(Math.floor(n/3600)).padStart(2,'0'),m=String(Math.floor(n%3600/60)).padStart(2,'0'),s=String(n%60).padStart(2,'0');el.textContent=`${h}:${m}:${s}`})},1000);
+</script></body></html>

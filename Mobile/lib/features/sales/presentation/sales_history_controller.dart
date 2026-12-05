@@ -3,6 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/errors/result/result.dart';
 import '../application/sale_providers.dart';
 
+/// Presentation-only display filter for the sales history list (matches
+/// the HTML reference's "الكل / مرتبطة بجلسة / مستقلة" chips); it filters
+/// the already-fetched [SalesHistoryUiState.sales] list and does not affect
+/// the date-range fetch.
+enum SalesLinkFilter { all, linked, independent }
+
 class SalesHistoryUiState {
   SalesHistoryUiState({
     this.isLoading = true,
@@ -13,6 +19,7 @@ class SalesHistoryUiState {
     DateTime? toUtc,
     this.errorMessage,
     this.isCustomRange = false,
+    this.linkFilter = SalesLinkFilter.all,
   })  : fromUtc = fromUtc ?? DateTime.now().toUtc().subtract(const Duration(days: 30)),
         toUtc = toUtc ?? DateTime.now().toUtc();
 
@@ -23,6 +30,7 @@ class SalesHistoryUiState {
   final DateTime fromUtc;
   final DateTime toUtc;
   final String? errorMessage;
+  final SalesLinkFilter linkFilter;
 
   /// Whether the user picked an explicit period via [_pickRange]/
   /// `setCustomRange`. While `false`, [SalesHistoryController.load] keeps
@@ -32,14 +40,30 @@ class SalesHistoryUiState {
 
   List<SaleDto> get filtered {
     final q = search.trim().toLowerCase();
-    if (q.isEmpty) return sales;
+    return sales.where((s) {
+      final matchesSearch = q.isEmpty ||
+          '#${s.saleNumber}'.contains(q) ||
+          s.items.any((i) => i.itemName.toLowerCase().contains(q));
+      final matchesLink = switch (linkFilter) {
+        SalesLinkFilter.all => true,
+        SalesLinkFilter.linked => s.gamingSessionId != null,
+        SalesLinkFilter.independent => s.gamingSessionId == null,
+      };
+      return matchesSearch && matchesLink;
+    }).toList();
+  }
+
+  /// Sum of today's sales (local calendar day), for the header metric.
+  double get todayTotal {
+    final now = DateTime.now();
     return sales
-        .where(
-          (s) =>
-              '#${s.saleNumber}'.contains(q) ||
-              s.items.any((i) => i.itemName.toLowerCase().contains(q)),
-        )
-        .toList();
+        .where((s) {
+          final local = s.saleDateTimeUtc.toLocal();
+          return local.year == now.year &&
+              local.month == now.month &&
+              local.day == now.day;
+        })
+        .fold(0.0, (sum, s) => sum + s.totalAmount);
   }
 
   SalesHistoryUiState copyWith({
@@ -52,6 +76,7 @@ class SalesHistoryUiState {
     String? errorMessage,
     bool clearError = false,
     bool? isCustomRange,
+    SalesLinkFilter? linkFilter,
   }) =>
       SalesHistoryUiState(
         isLoading: isLoading ?? this.isLoading,
@@ -62,6 +87,7 @@ class SalesHistoryUiState {
         toUtc: toUtc ?? this.toUtc,
         errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
         isCustomRange: isCustomRange ?? this.isCustomRange,
+        linkFilter: linkFilter ?? this.linkFilter,
       );
 }
 
@@ -112,6 +138,8 @@ class SalesHistoryController extends Notifier<SalesHistoryUiState> {
   }
 
   void setSearch(String v) => state = state.copyWith(search: v);
+
+  void setLinkFilter(SalesLinkFilter v) => state = state.copyWith(linkFilter: v);
 
   Future<void> setLast30Days() async {
     final to = DateTime.now().toUtc();

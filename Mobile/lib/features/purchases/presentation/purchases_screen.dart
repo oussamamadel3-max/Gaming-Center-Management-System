@@ -125,14 +125,11 @@ final purchasesControllerProvider =
       PurchasesController.new,
     );
 
-class PurchasesScreen extends ConsumerWidget {
-  const PurchasesScreen({super.key});
-
-  static Widget builder(BuildContext context, GoRouterState state) =>
-      const PurchasesScreen();
-
-  Future<void> _add(BuildContext context, WidgetRef ref) async {
-    final name = TextEditingController();
+/// Shows the "تسجيل مشتريات" add-purchase bottom sheet. Extracted as a
+/// top-level function (`TASK-031`) so the unified Purchases+Expenses screen
+/// can reuse it without duplicating the form.
+Future<void> showAddPurchaseSheet(BuildContext context, WidgetRef ref) async {
+  final name = TextEditingController();
     final amount = TextEditingController();
     final desc = TextEditingController();
     var category = SaleItemCategory.other;
@@ -227,10 +224,16 @@ class PurchasesScreen extends ConsumerWidget {
         ),
       ),
     );
-    name.dispose();
-    amount.dispose();
-    desc.dispose();
-  }
+  name.dispose();
+  amount.dispose();
+  desc.dispose();
+}
+
+class PurchasesScreen extends ConsumerWidget {
+  const PurchasesScreen({super.key});
+
+  static Widget builder(BuildContext context, GoRouterState state) =>
+      const PurchasesScreen();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -241,7 +244,7 @@ class PurchasesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('المشتريات')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _add(context, ref),
+        onPressed: () => showAddPurchaseSheet(context, ref),
         icon: const Icon(Icons.add),
         label: const Text('شراء جديد'),
       ),
@@ -271,7 +274,7 @@ class PurchasesScreen extends ConsumerWidget {
                     type: MyEmptyType.empty,
                     title: 'لا مشتريات',
                     primaryActionLabel: 'شراء جديد',
-                    onPrimaryAction: () => _add(context, ref),
+                    onPrimaryAction: () => showAddPurchaseSheet(context, ref),
                     size: MyEmptySize.lg,
                   )
                 : RefreshIndicator(

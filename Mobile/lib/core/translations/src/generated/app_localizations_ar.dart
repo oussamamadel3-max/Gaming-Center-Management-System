@@ -21,6 +21,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginTitle => 'تسجيل الدخول';
 
   @override
+  String get loginWelcomeBack => 'مرحباً بعودتك';
+
+  @override
+  String get loginWelcomeSubtitle => 'سجّل الدخول لإدارة مركز الألعاب الخاص بك';
+
+  @override
   String get loginUsername => 'اسم المستخدم';
 
   @override

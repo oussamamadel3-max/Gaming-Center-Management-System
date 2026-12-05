@@ -10,6 +10,8 @@
  "appTitle": "Field Training App",
   "loginBrandTitle": "Gaming Center",
   "loginTitle": "Sign In",
+  "loginWelcomeBack": "Welcome back",
+  "loginWelcomeSubtitle": "Sign in to manage your gaming center",
   "loginUsername": "Username",
   "loginPassword": "Password",
   "loginProvider": "Organization",

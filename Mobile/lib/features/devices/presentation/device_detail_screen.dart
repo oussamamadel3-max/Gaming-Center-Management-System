@@ -5,11 +5,11 @@ import 'package:intl/intl.dart';
 
 import '../../../config/gaming_routes.dart';
 import '../../../core/widgets/my_empty_state.dart';
+import '../../../shared/design/gaming_design.dart';
 import '../application/device_providers.dart';
 import 'device_detail_controller.dart';
 import 'device_formatters.dart';
 import 'widgets/device_form_sheet.dart';
-import 'widgets/device_status_chip.dart';
 import 'widgets/elapsed_timer_text.dart';
 
 /// Device detail (`FR-006`–`FR-008`, SRS §10.1.2 "تفاصيل الجهاز").
@@ -109,204 +109,192 @@ class DeviceDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(deviceDetailControllerProvider(deviceId));
-    final theme = Theme.of(context);
     final dateFmt = DateFormat('yyyy-MM-dd HH:mm', 'en');
 
     if (state.isLoading) {
       return Scaffold(
-        appBar: AppBar(title: const Text('تفاصيل الجهاز')),
+        backgroundColor: GcColors.bg,
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (state.device == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('تفاصيل الجهاز')),
-        body: MyEmptyState.error(
-          subtitle: state.errorMessage ?? 'تعذّر تحميل الجهاز',
-          onRetry: () =>
-              ref.read(deviceDetailControllerProvider(deviceId).notifier).load(),
-          size: MyEmptySize.lg,
+        backgroundColor: GcColors.bg,
+        body: GcBackground(
+          child: SafeArea(
+            child: MyEmptyState.error(
+              subtitle: state.errorMessage ?? 'تعذّر تحميل الجهاز',
+              onRetry: () =>
+                  ref.read(deviceDetailControllerProvider(deviceId).notifier).load(),
+              size: MyEmptySize.lg,
+            ),
+          ),
         ),
       );
     }
 
     final device = state.device!;
     final active = state.activeSession;
+    final statusColor = switch (device.status) {
+      DeviceStatus.available => GcColors.green,
+      DeviceStatus.busy => GcColors.orange,
+      DeviceStatus.maintenance => GcColors.purple,
+      DeviceStatus.disabled => const Color(0xFFFF5177),
+    };
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(device.name),
-        actions: [
-          IconButton(
-            tooltip: 'تعديل',
-            onPressed: state.isSaving
-                ? null
-                : () => _edit(context, ref, device),
-            icon: const Icon(Icons.edit_outlined),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () =>
-            ref.read(deviceDetailControllerProvider(deviceId).notifier).load(),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-          children: [
-            Row(
+      backgroundColor: GcColors.bg,
+      body: GcBackground(
+        child: SafeArea(
+          child: RefreshIndicator(
+            onRefresh: () => ref
+                .read(deviceDetailControllerProvider(deviceId).notifier)
+                .load(),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
-                DeviceStatusChip(status: device.status),
-                const Spacer(),
-                Text(
-                  device.deviceType.labelAr,
-                  style: theme.textTheme.titleMedium,
+                Row(
+                  children: [
+                    TextButton.icon(
+                      onPressed: () => context.pop(),
+                      icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                      label: const Text('رجوع للأجهزة'),
+                    ),
+                    const Spacer(),
+                    TextButton.icon(
+                      onPressed: state.isSaving ? null : () => _edit(context, ref, device),
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: const Text('تعديل'),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _InfoRow(
-              label: 'سعر الساعة الاسترشادي',
-              value: '${DeviceFormatters.money(device.indicativeHourlyRate)} / ساعة',
-            ),
-            _InfoRow(
-              label: 'تاريخ الإضافة',
-              value: dateFmt.format(device.createdAtUtc.toLocal()),
-            ),
-            if (device.status == DeviceStatus.busy && active != null) ...[
-              const SizedBox(height: 12),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(color: const Color(0xFF30406E)),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF131B3E), Color(0xFF0B1026)],
+                    ),
+                  ),
+                  child: Column(
                     children: [
-                      const Icon(Icons.timer_outlined),
-                      const SizedBox(width: 8),
-                      const Text('الوقت المنقضي'),
-                      const Spacer(),
-                      ElapsedTimerText(session: active),
+                      GcIconBadge(
+                        emoji: device.deviceType == DeviceType.pc ? '🖥️' : '🎮',
+                        color: GcColors.blue,
+                        size: 56,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(device.name, style: gcText(size: 21, weight: FontWeight.w700)),
+                      const SizedBox(height: 2),
+                      Text(device.deviceType.labelAr, style: gcText(size: 12.5, color: GcColors.muted)),
+                      const SizedBox(height: 10),
+                      GcTag(label: device.status.labelAr, color: statusColor),
+                      if (device.status == DeviceStatus.busy && active != null) ...[
+                        const SizedBox(height: 14),
+                        ElapsedTimerText(session: active),
+                        const SizedBox(height: 4),
+                        Text(
+                          'الوقت المنقضي في الجلسة الحالية',
+                          style: gcText(size: 11, color: GcColors.muted),
+                        ),
+                      ],
                     ],
                   ),
                 ),
-              ),
-            ],
-            const SizedBox(height: 16),
-            if (device.status == DeviceStatus.available)
-              FilledButton.icon(
-                onPressed: () =>
-                    context.push(GamingRoutes.deviceSession(device.id)),
-                icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('بدء جلسة'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
-              )
-            else if (device.status == DeviceStatus.busy && active != null)
-              FilledButton.tonalIcon(
-                onPressed: () =>
-                    context.push(GamingRoutes.deviceSession(device.id)),
-                icon: const Icon(Icons.open_in_new_rounded),
-                label: const Text('فتح الجلسة النشطة'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
-              )
-            else
-              Text(
-                'لا يمكن بدء جلسة على جهاز ${device.status.labelAr}.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: state.isSaving
-                  ? null
-                  : () => _changeStatus(context, ref, device),
-              icon: const Icon(Icons.swap_horiz_rounded),
-              label: const Text('تغيير الحالة'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'سجل الجلسات',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'إجمالي إيراد اللعب: ${DeviceFormatters.money(state.playRevenueTotal)}',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (state.sessions.isEmpty)
-              const MyEmptyState(
-                type: MyEmptyType.empty,
-                title: 'لا توجد جلسات بعد',
-                subtitle: 'ستظهر هنا جلسات هذا الجهاز',
-                size: MyEmptySize.sm,
-              )
-            else
-              ...state.sessions.map(
-                (s) => Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    title: Text(s.status.labelAr),
-                    subtitle: Text(
-                      '${dateFmt.format(s.startTimeUtc.toLocal())}'
-                      '${s.endTimeUtc == null ? '' : ' → ${dateFmt.format(s.endTimeUtc!.toLocal())}'}',
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    GcMiniMetric(
+                      label: 'سعر الساعة الاسترشادي',
+                      value: DeviceFormatters.money(device.indicativeHourlyRate),
                     ),
-                    trailing: Text(
-                      s.manualPlayCost == null
-                          ? '—'
-                          : DeviceFormatters.money(s.manualPlayCost!),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    const SizedBox(width: 10),
+                    GcMiniMetric(
+                      label: 'إجمالي إيراد اللعب',
+                      value: DeviceFormatters.money(state.playRevenueTotal),
                     ),
-                    onTap: () =>
-                        context.push(GamingRoutes.sessionDetail(s.id)),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Text('الإجراءات', style: gcText(size: 16, weight: FontWeight.w700)),
+                const SizedBox(height: 10),
+                if (device.status == DeviceStatus.available)
+                  GcPrimaryButton(
+                    label: '▶ بدء جلسة',
+                    onPressed: () => context.push(GamingRoutes.deviceSession(device.id)),
+                  )
+                else if (device.status == DeviceStatus.busy && active != null)
+                  GcPrimaryButton(
+                    label: 'فتح الجلسة النشطة',
+                    onPressed: () => context.push(GamingRoutes.deviceSession(device.id)),
+                  )
+                else
+                  Text(
+                    'لا يمكن بدء جلسة على جهاز ${device.status.labelAr}.',
+                    style: gcText(size: 12.5, color: GcColors.muted),
+                  ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: state.isSaving
+                      ? null
+                      : () => _changeStatus(context, ref, device),
+                  icon: const Icon(Icons.swap_horiz_rounded),
+                  label: const Text('تغيير الحالة'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
                   ),
                 ),
-              ),
-          ],
+                const SizedBox(height: 22),
+                Text('آخر الجلسات', style: gcText(size: 16, weight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text(
+                  'إجمالي إيراد اللعب: ${DeviceFormatters.money(state.playRevenueTotal)}',
+                  style: gcText(size: 12.5, weight: FontWeight.w600, color: GcColors.blue),
+                ),
+                const SizedBox(height: 12),
+                if (state.sessions.isEmpty)
+                  const MyEmptyState(
+                    type: MyEmptyType.empty,
+                    title: 'لا توجد جلسات بعد',
+                    subtitle: 'ستظهر هنا جلسات هذا الجهاز',
+                    size: MyEmptySize.sm,
+                  )
+                else
+                  ...state.sessions.map(
+                    (s) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: GcListCard(
+                        onTap: () => context.push(GamingRoutes.sessionDetail(s.id)),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(s.status.labelAr, style: gcText(size: 13, weight: FontWeight.w700)),
+                                  Text(
+                                    '${dateFmt.format(s.startTimeUtc.toLocal())}'
+                                    '${s.endTimeUtc == null ? '' : ' → ${dateFmt.format(s.endTimeUtc!.toLocal())}'}',
+                                    style: gcText(size: 11, color: GcColors.muted),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              s.manualPlayCost == null ? '—' : DeviceFormatters.money(s.manualPlayCost!),
+                              style: gcText(size: 13.5, weight: FontWeight.w700),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Text(
-            value,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
       ),
     );
   }

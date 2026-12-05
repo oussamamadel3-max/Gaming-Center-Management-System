@@ -10,6 +10,7 @@ import 'config/gaming_center_endpoints.dart';
 import 'core/config/app_core_config.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/theme.dart';
+import 'shared/design/gaming_design.dart';
 import 'core/translations/app_localization.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/session_expired_screen.dart';
@@ -90,8 +91,8 @@ class GamingCenterApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Gaming Center',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: gamingCenterTheme(),
+      darkTheme: gamingCenterTheme(),
       themeMode: themeMode,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

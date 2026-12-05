@@ -7,6 +7,8 @@
   "appTitle": "تطبيق التدريب الميداني",
   "loginBrandTitle": "مركز الألعاب",
   "loginTitle": "تسجيل الدخول",
+  "loginWelcomeBack": "مرحباً بعودتك",
+  "loginWelcomeSubtitle": "سجّل الدخول لإدارة مركز الألعاب الخاص بك",
   "loginUsername": "اسم المستخدم",
   "loginPassword": "كلمة المرور",
   "loginProvider": "الجهة / المديرية",

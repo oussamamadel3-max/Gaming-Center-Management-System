@@ -114,14 +114,11 @@ final expensesControllerProvider =
       ExpensesController.new,
     );
 
-class ExpensesScreen extends ConsumerWidget {
-  const ExpensesScreen({super.key});
-
-  static Widget builder(BuildContext context, GoRouterState state) =>
-      const ExpensesScreen();
-
-  Future<void> _add(BuildContext context, WidgetRef ref) async {
-    final amount = TextEditingController();
+/// Shows the "تسجيل مصروف تشغيلي" add-expense bottom sheet. Extracted as a
+/// top-level function (`TASK-031`) so the unified Purchases+Expenses screen
+/// can reuse it without duplicating the form.
+Future<void> showAddExpenseSheet(BuildContext context, WidgetRef ref) async {
+  final amount = TextEditingController();
     final desc = TextEditingController();
     var category = ExpenseCategory.other;
 
@@ -209,9 +206,15 @@ class ExpensesScreen extends ConsumerWidget {
         ),
       ),
     );
-    amount.dispose();
-    desc.dispose();
-  }
+  amount.dispose();
+  desc.dispose();
+}
+
+class ExpensesScreen extends ConsumerWidget {
+  const ExpensesScreen({super.key});
+
+  static Widget builder(BuildContext context, GoRouterState state) =>
+      const ExpensesScreen();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -222,7 +225,7 @@ class ExpensesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('المصاريف التشغيلية')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _add(context, ref),
+        onPressed: () => showAddExpenseSheet(context, ref),
         icon: const Icon(Icons.add),
         label: const Text('مصروف جديد'),
       ),
@@ -267,7 +270,7 @@ class ExpensesScreen extends ConsumerWidget {
                     type: MyEmptyType.empty,
                     title: 'لا مصاريف',
                     primaryActionLabel: 'مصروف جديد',
-                    onPrimaryAction: () => _add(context, ref),
+                    onPrimaryAction: () => showAddExpenseSheet(context, ref),
                     size: MyEmptySize.lg,
                   )
                 : RefreshIndicator(

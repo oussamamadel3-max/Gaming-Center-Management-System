@@ -10,6 +10,7 @@ import 'package:app_core/features/auth/application/auth_providers.dart';
 import 'package:app_core/features/auth/data/auth_models.dart';
 import 'package:app_core/features/auth/data/auth_repository.dart';
 import 'package:app_core/features/auth/presentation/login_screen.dart';
+import 'package:app_core/shared/design/gaming_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,7 +76,7 @@ void main() {
     await tester.pumpWidget(_buildTestApp(repo));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(FilledButton));
+    await tester.tap(find.byType(GcPrimaryButton));
     await tester.pumpAndSettle();
 
     expect(repo.loginCalls, 0);
@@ -94,7 +95,7 @@ void main() {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'owner1');
     await tester.enterText(fields.at(1), 'wrongpass');
-    await tester.tap(find.byType(FilledButton));
+    await tester.tap(find.byType(GcPrimaryButton));
     await tester.pumpAndSettle();
 
     expect(repo.loginCalls, 1);
@@ -145,7 +146,7 @@ void main() {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'owner1');
     await tester.enterText(fields.at(1), 'Pass123!');
-    await tester.tap(find.byType(FilledButton));
+    await tester.tap(find.byType(GcPrimaryButton));
     await tester.pumpAndSettle();
 
     expect(repo.loginCalls, 1);

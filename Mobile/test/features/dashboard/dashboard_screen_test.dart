@@ -37,6 +37,16 @@ void main() {
   testWidgets('Dashboard shows seven metric areas with USD amounts', (
     tester,
   ) async {
+    // The redesigned Dashboard (`TASK-030`) is taller than the default
+    // 800x600 test surface; without a taller surface, content past the
+    // metric grid (status tiles, activity section) sits beyond the
+    // Sliver's cache extent and is never mounted, so finders below would
+    // find nothing even though the real widget tree is correct.
+    tester.view.physicalSize = const Size(1200, 2800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -52,16 +62,16 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('لوحة التحكم'), findsOneWidget);
+    expect(find.text('مرحباً، صاحب المركز 👋'), findsOneWidget);
     expect(find.text('إجمالي الإيرادات'), findsOneWidget);
     expect(find.text('إيراد اللعب'), findsOneWidget);
     expect(find.text('إيراد المبيعات'), findsOneWidget);
     expect(find.text('إجمالي المصروفات'), findsOneWidget);
-    expect(find.text('صافي الربح'), findsOneWidget);
+    expect(find.textContaining('صافي الربح'), findsOneWidget);
     expect(find.textContaining('\$'), findsWidgets);
-    expect(find.text('متاح'), findsOneWidget);
-    expect(find.text('مشغول'), findsOneWidget);
-    // Quick-nav chips + bottom NavigationBar both show these labels.
+    expect(find.text('متاحة'), findsOneWidget);
+    expect(find.text('مشغولة'), findsOneWidget);
+    // Bottom `GcFloatingNav` shows these labels.
     expect(find.text('الأجهزة'), findsWidgets);
     expect(find.text('المبيعات'), findsWidgets);
     expect(find.text('التقارير'), findsWidgets);

@@ -21,6 +21,13 @@ abstract final class GamingRoutes {
   static String sessionDetail(String id) => '/home/sessions/$id';
 
   static const saleNew = '/home/sales/new';
+
+  /// بيع جديد مرتبط مسبقاً بجلسة نشطة محددة (SRS `FR-014` خطوة 1: "يفتح
+  /// المالك الجلسة النشطة ... ويضيف مادة"). Query param only — same route,
+  /// same create-sale contract; the linkage itself (`BR-008`) is optional
+  /// and already supported server-side via `CreateSaleRequest.gamingSessionId`.
+  static String saleNewForSession(String sessionId) =>
+      '$saleNew?sessionId=$sessionId';
   static const salesHistory = '/home/sales';
   static const purchases = '/home/purchases';
   static const expenses = '/home/expenses';

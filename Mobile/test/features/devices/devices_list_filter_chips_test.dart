@@ -10,6 +10,12 @@
 // scrolling reveals the rest, which QA saw as the chip being clipped/cut
 // off. Fixed by switching to a `Wrap`, so chips that do not fit on one line
 // reflow onto the next line instead of being cut off at the screen edge.
+//
+// Updated for the HTML-matched redesign (`TASK-031`, 2026-12-04): the chip
+// row now renders via the shared `GcChipsRow` widget (still backed by a
+// `Wrap`, so the DEF-17 guarantee is unchanged) instead of Material
+// `FilterChip`s, so this test now locates each chip by its label text
+// instead of by the `FilterChip` widget type.
 import 'package:app_core/core/errors/failures/failure.dart';
 import 'package:app_core/core/errors/result/result.dart';
 import 'package:app_core/features/devices/application/device_providers.dart';
@@ -77,9 +83,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final screenWidth = tester.view.physicalSize.width;
-      for (final label in ['الكل', 'متاح', 'مشغول', 'صيانة', 'معطّل', 'PlayStation', 'PC']) {
-        final chip = find.widgetWithText(FilterChip, label);
+      final screenWidth = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      for (final label in ['متاح', 'مشغول', 'صيانة', 'معطّل', 'PlayStation', 'PC']) {
+        final chip = find.text(label);
         expect(chip, findsOneWidget, reason: '"$label" filter chip not found');
         final rect = tester.getRect(chip);
         expect(

@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../config/gaming_routes.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/widgets/my_empty_state.dart';
+import '../../../shared/design/gaming_design.dart';
 import '../../auth/application/auth_providers.dart';
 import '../application/dashboard_providers.dart';
 import 'dashboard_controller.dart';
@@ -99,335 +99,169 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   Widget build(BuildContext context) {
     final state = ref.watch(dashboardControllerProvider);
     final controller = ref.read(dashboardControllerProvider.notifier);
-    final theme = Theme.of(context);
     final data = state.data;
 
+    final periods = DashboardPeriod.values;
+    final avail = data?.availableDevices ?? 0;
+    final busy = data?.busyDevices ?? 0;
+    final deviceTotal = avail + busy;
+    final busyRatio = deviceTotal == 0 ? 0.0 : busy / deviceTotal;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('لوحة التحكم'),
-        actions: [
-          IconButton(
-            tooltip: 'تحديث',
-            onPressed: state.isLoading
-                ? null
-                : () => controller.load(refresh: true),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-          IconButton(
-            tooltip: 'تسجيل الخروج',
-            onPressed: () => _logout(context, ref),
-            icon: const Icon(Icons.logout_rounded),
-          ),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        onDestinationSelected: (i) {
-          switch (i) {
-            case 0:
-              break;
-            case 1:
-              context.push(GamingRoutes.devices);
-            case 2:
-              context.push(GamingRoutes.salesHistory);
-            case 3:
-              context.push(GamingRoutes.ledger);
-            case 4:
-              context.push(GamingRoutes.reports);
-          }
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard_rounded),
-            label: 'الرئيسية',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.devices_other_outlined),
-            selectedIcon: Icon(Icons.devices_other_rounded),
-            label: 'الأجهزة',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.point_of_sale_outlined),
-            selectedIcon: Icon(Icons.point_of_sale_rounded),
-            label: 'المبيعات',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.swap_vert_outlined),
-            selectedIcon: Icon(Icons.swap_vert_rounded),
-            label: 'الوارد',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.assessment_outlined),
-            selectedIcon: Icon(Icons.assessment_rounded),
-            label: 'التقارير',
-          ),
-        ],
-      ),
-      body: state.isLoading && data == null
-          ? const Center(child: CircularProgressIndicator())
-          : state.errorMessage != null && data == null
-          ? MyEmptyState.error(
-              subtitle: state.errorMessage!,
-              onRetry: () => controller.load(),
-              size: MyEmptySize.lg,
-            )
-          : RefreshIndicator(
-              onRefresh: () => controller.load(refresh: true),
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                  Text(
-                    'الفترة',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+      backgroundColor: GcColors.bg,
+      bottomNavigationBar: const GcFloatingNav(index: 0),
+      body: GcBackground(
+        child: SafeArea(
+          child: state.isLoading && data == null
+              ? const Center(child: CircularProgressIndicator())
+              : state.errorMessage != null && data == null
+              ? MyEmptyState.error(
+                  subtitle: state.errorMessage!,
+                  onRetry: () => controller.load(),
+                  size: MyEmptySize.lg,
+                )
+              : RefreshIndicator(
+                  onRefresh: () => controller.load(refresh: true),
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: [
-                      for (final p in DashboardPeriod.values)
-                        ChoiceChip(
-                          label: Text(_periodLabel(p)),
-                          selected: state.period == p,
-                          onSelected: (_) {
-                            if (p == DashboardPeriod.custom) {
-                              _pickCustom(context, ref);
-                            } else {
-                              controller.setPeriod(p);
-                            }
-                          },
+                      GcBrandBar(
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'تحديث',
+                              onPressed: state.isLoading
+                                  ? null
+                                  : () => controller.load(refresh: true),
+                              icon: const Icon(Icons.refresh_rounded, color: GcColors.text),
+                            ),
+                            IconButton(
+                              tooltip: 'تسجيل الخروج',
+                              onPressed: () => _logout(context, ref),
+                              icon: const Icon(Icons.logout_rounded, color: GcColors.text),
+                            ),
+                          ],
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'المؤشرات المالية',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 1.45,
-                    children: [
-                      _MetricCard(
-                        title: 'إجمالي الإيرادات',
-                        value: _money(data?.totalRevenue ?? 0),
-                        icon: Icons.trending_up_rounded,
-                        color: Colors.teal,
                       ),
-                      _MetricCard(
-                        title: 'إيراد اللعب',
-                        value: _money(data?.playRevenue ?? 0),
-                        icon: Icons.sports_esports_rounded,
-                        color: Colors.indigo,
+                      Text('مرحباً، صاحب المركز 👋', style: gcText(size: 23, weight: FontWeight.w700)),
+                      Text('إليك ملخص أداء مركزك', style: gcText(size: 12.5, color: GcColors.muted)),
+                      const SizedBox(height: 14),
+                      GcPeriodSelector(
+                        labels: [for (final p in periods) _periodLabel(p)],
+                        selectedIndex: periods.indexOf(state.period),
+                        onSelected: (i) {
+                          final p = periods[i];
+                          if (p == DashboardPeriod.custom) {
+                            _pickCustom(context, ref);
+                          } else {
+                            controller.setPeriod(p);
+                          }
+                        },
                       ),
-                      _MetricCard(
-                        title: 'إيراد المبيعات',
-                        value: _money(data?.salesRevenue ?? 0),
-                        icon: Icons.point_of_sale_rounded,
-                        color: Colors.deepPurple,
+                      const SizedBox(height: 14),
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(26),
+                          border: Border.all(color: const Color(0xFF30406E)),
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF131B3E), Color(0xFF0B1026)],
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('صافي الربح · USD', style: gcText(size: 12.5, color: const Color(0xFF9FC3FF))),
+                            const SizedBox(height: 8),
+                            Text(
+                              _money(data?.netProfit ?? 0),
+                              style: gcText(size: 36, weight: FontWeight.w800),
+                            ),
+                          ],
+                        ),
                       ),
-                      _MetricCard(
-                        title: 'إجمالي المصروفات',
-                        value: _money(data?.totalExpenses ?? 0),
-                        icon: Icons.money_off_rounded,
-                        color: Colors.brown,
+                      const SizedBox(height: 14),
+                      GridView.count(
+                        crossAxisCount: 2,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 11,
+                        crossAxisSpacing: 11,
+                        childAspectRatio: 1.35,
+                        children: [
+                          GcMetricCard(label: 'إجمالي الإيرادات', value: _money(data?.totalRevenue ?? 0), emoji: '💰', accent: GcColors.blue),
+                          GcMetricCard(label: 'إيراد اللعب', value: _money(data?.playRevenue ?? 0), emoji: '🎮', accent: GcColors.green),
+                          GcMetricCard(label: 'إيراد المبيعات', value: _money(data?.salesRevenue ?? 0), emoji: '🥤', accent: GcColors.orange),
+                          GcMetricCard(label: 'إجمالي المصروفات', value: _money(data?.totalExpenses ?? 0), emoji: '💸', accent: GcColors.purple),
+                        ],
                       ),
-                      _MetricCard(
-                        title: 'صافي الربح',
-                        value: _money(data?.netProfit ?? 0),
-                        icon: Icons.account_balance_wallet_rounded,
-                        color: (data?.netProfit ?? 0) >= 0
-                            ? Colors.green
-                            : Colors.red,
-                        emphasize: true,
+                      const SizedBox(height: 18),
+                      Text('حالة الأجهزة الآن', style: gcText(size: 17, weight: FontWeight.w700)),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(child: _StatusTile(label: 'متاحة', count: avail, color: GcColors.green)),
+                          const SizedBox(width: 10),
+                          Expanded(child: _StatusTile(label: 'مشغولة', count: busy, color: GcColors.purple)),
+                        ],
                       ),
-                      _MetricCard(
-                        title: 'جلسات / مبيعات',
-                        value:
-                            '${data?.completedSessionsCount ?? 0} / ${data?.salesCount ?? 0}',
-                        icon: Icons.receipt_long_rounded,
-                        color: Colors.blueGrey,
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: LinearProgressIndicator(
+                          minHeight: 8,
+                          value: busyRatio,
+                          backgroundColor: const Color(0xFF121C3E),
+                          color: GcColors.blue,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'صيانة ${data?.maintenanceDevices ?? 0} · معطّل ${data?.disabledDevices ?? 0}',
+                        style: gcText(size: 12, color: GcColors.muted),
+                      ),
+                      const SizedBox(height: 18),
+                      Text('نشاط الفترة', style: gcText(size: 17, weight: FontWeight.w700)),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: GcMetricCard(
+                              label: 'جلسات اللعب',
+                              value: '${data?.completedSessionsCount ?? 0}',
+                              emoji: '🎮',
+                              accent: GcColors.cyan,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: GcMetricCard(
+                              label: 'عمليات البيع',
+                              value: '${data?.salesCount ?? 0}',
+                              emoji: '🛒',
+                              accent: GcColors.pink,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'جلسات نشطة الآن: ${data?.activeSessions ?? 0}',
+                        style: gcText(size: 13, color: GcColors.muted),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  Text(
-                    'حالة الأجهزة (لحظية)',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _DeviceCountCard(
-                          label: 'متاح',
-                          count: data?.availableDevices ?? 0,
-                          color: Colors.green.shade700,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _DeviceCountCard(
-                          label: 'مشغول',
-                          count: data?.busyDevices ?? 0,
-                          color: Colors.orange.shade800,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _DeviceCountCard(
-                          label: 'صيانة',
-                          count: data?.maintenanceDevices ?? 0,
-                          color: Colors.blueGrey,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _DeviceCountCard(
-                          label: 'معطّل',
-                          count: data?.disabledDevices ?? 0,
-                          color: theme.colorScheme.error,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'جلسات نشطة الآن: ${data?.activeSessions ?? 0}',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'تنقل سريع',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _QuickNavChip(
-                        icon: Icons.devices_other_rounded,
-                        label: 'الأجهزة',
-                        onTap: () => context.push(GamingRoutes.devices),
-                      ),
-                      _QuickNavChip(
-                        icon: Icons.point_of_sale_rounded,
-                        label: 'المبيعات',
-                        onTap: () => context.push(GamingRoutes.salesHistory),
-                      ),
-                      _QuickNavChip(
-                        icon: Icons.assessment_outlined,
-                        label: 'التقارير',
-                        onTap: () => context.push(GamingRoutes.reports),
-                      ),
-                      _QuickNavChip(
-                        icon: Icons.swap_vert_rounded,
-                        label: 'الوارد والصادر',
-                        onTap: () => context.push(GamingRoutes.ledger),
-                      ),
-                      _QuickNavChip(
-                        icon: Icons.shopping_bag_outlined,
-                        label: 'المشتريات',
-                        onTap: () => context.push(GamingRoutes.purchases),
-                      ),
-                      _QuickNavChip(
-                        icon: Icons.receipt_outlined,
-                        label: 'المصاريف',
-                        onTap: () => context.push(GamingRoutes.expenses),
-                      ),
-                    ],
-                  ),
-                  ],
                 ),
-              ),
-            ),
-    );
-  }
-}
-
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({
-    required this.title,
-    required this.value,
-    required this.icon,
-    required this.color,
-    this.emphasize = false,
-  });
-
-  final String title;
-  final String value;
-  final IconData icon;
-  final Color color;
-  final bool emphasize;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.25)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color, size: 22),
-          const Spacer(),
-          Text(
-            title,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: emphasize ? color : theme.colorScheme.onSurface,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _DeviceCountCard extends StatelessWidget {
-  const _DeviceCountCard({
-    required this.label,
-    required this.count,
-    required this.color,
-  });
-
+class _StatusTile extends StatelessWidget {
+  const _StatusTile({required this.label, required this.count, required this.color});
   final String label;
   final int count;
   final Color color;
@@ -435,45 +269,19 @@ class _DeviceCountCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: color.withValues(alpha: 0.7)),
+        color: color.withValues(alpha: 0.12),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '$count',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+          Text(label, style: gcText(size: 12, color: const Color(0xFFC7D4EF))),
+          Text('$count'.padLeft(2, '0'), style: gcText(size: 28, weight: FontWeight.w800)),
         ],
       ),
-    );
-  }
-}
-
-class _QuickNavChip extends StatelessWidget {
-  const _QuickNavChip({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ActionChip(
-      avatar: Icon(icon, size: 18),
-      label: Text(label),
-      onPressed: onTap,
     );
   }
 }

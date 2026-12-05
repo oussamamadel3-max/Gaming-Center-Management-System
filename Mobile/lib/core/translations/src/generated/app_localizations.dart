@@ -122,6 +122,18 @@ abstract class AppLocalizations {
   /// **'Sign In'**
   String get loginTitle;
 
+  /// No description provided for @loginWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get loginWelcomeBack;
+
+  /// No description provided for @loginWelcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to manage your gaming center'**
+  String get loginWelcomeSubtitle;
+
   /// No description provided for @loginUsername.
   ///
   /// In en, this message translates to:
